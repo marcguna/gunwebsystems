@@ -1,0 +1,48 @@
+Sitemap: https://promosphere.com.au/sitemap.xml
+
+User-agent: MetaBot
+Disallow: /
+
+User-agent: BadBot
+Disallow: /
+
+User-agent: nbot
+Disallow: /
+
+User-agent: meta-externalagent/1.1
+Disallow: /
+
+User-agent: facebookexternalhit/1.1
+Disallow: /
+
+User-agent: Barkrowler
+Disallow: /
+
+User-agent: YandexBot
+Disallow: /
+
+User-agent: PetalBot
+Disallow: /
+
+User-agent: AwarioBot
+Disallow: /
+
+User-agent: YisouSpider
+Disallow: /
+
+User-agent: SemrushBot
+Disallow: /
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: AdsBot-Google
+Allow: /
+
+User-agent: Googlebot-Image
+Allow: /
+
+User-agent: *
+Disallow: /private/
+Crawl-delay: 10
+

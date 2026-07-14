@@ -1,0 +1,1452 @@
+@extends('layouts.mainFronend')
+
+@section('content')
+
+<!--<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.1.1/css/bootstrap.min.css">-->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-select/1.13.1/css/bootstrap-select.css" />
+<!--<script src="https://ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>-->
+<!--<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.1.1/js/bootstrap.bundle.min.js"></script>-->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-select/1.13.1/js/bootstrap-select.min.js"></script>
+
+
+<!--zoom image style start here-->
+<link rel="stylesheet" media="screen, projection" href="{{asset('frontend_assets/Themes/Smart/Content/CSS/drift-basic.css')}}">
+	<style type="text/css">
+		body {
+			font-family: Helvetica Neue, Arial, sans;
+			/*margin-top: 2em;*/
+			/*background: #FAFAFA;*/
+		}
+
+		.wrapper {
+			margin: 0 auto;
+			width: 860px;
+		}
+
+		.drift-demo-trigger {
+			width: 100%;
+			float: left;
+		}
+
+		.detail {
+			position: relative;
+			/*width: 55%;*/
+			/*margin-left: 5%;*/
+			float: left;
+		}
+
+		h1 {
+			color: #013C4A;
+			margin-top: 1em;
+			margin-bottom: 1em;
+		}
+
+		/*p {*/
+		/*	max-width: 32em;*/
+		/*	margin-bottom: 1em;*/
+		/*	color: #23637f;*/
+		/*	line-height: 1.6em;*/
+		/*}*/
+
+		/*p:last-of-type {*/
+		/*	margin-bottom: 2em;*/
+		/*}*/
+
+
+
+		.ix-link {
+			display: block;
+			margin-bottom: 3em;
+		}
+
+		@media (max-width: 900px) {
+			.wrapper {
+				text-align: center;
+				width: auto;
+			}
+
+			.detail,
+			.drift-demo-trigger {
+				float: none;
+			}
+
+			.drift-demo-trigger {
+				max-width: 100%;
+				width: auto;
+				margin: 0 auto;
+			}
+
+			.detail {
+				margin: 0;
+				width: auto;
+			}
+
+			/*p {*/
+			/*	margin: 0 auto 1em;*/
+			/*}*/
+
+			.responsive-hint {
+				display: none;
+			}
+
+			.drift-bounding-box {
+				display: none;
+			}
+		}
+
+		button.w3-button.w3-black.w3-display-right,button.w3-button.w3-black.w3-display-left {
+    padding: 0;
+}
+
+.short-description p {
+    display: contents;
+}
+
+	</style>
+	
+	
+	<style>
+.slidecontainer {
+  width: 100%;
+}
+
+.slider {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 15px;
+  border-radius: 5px;
+  background: #d3d3d3;
+  outline: none;
+  opacity: 0.7;
+  -webkit-transition: .2s;
+  transition: opacity .2s;
+}
+
+.slider:hover {
+  opacity: 1;
+}
+
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  background: #4CAF50;
+  cursor: pointer;
+}
+
+.slider::-moz-range-thumb {
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  background: #4CAF50;
+  cursor: pointer;
+}
+</style>
+<!--zoom image end here-->
+
+<style type="text/css">
+		body {
+			font-family: Helvetica Neue, Arial, sans;
+			margin-top: 2em;
+			background: #FAFAFA;
+		}
+
+		.wrapper {
+			margin: 0 auto;
+			width: 860px;
+		}
+
+		.drift-demo-trigger {
+			width: 100%;
+			float: left;
+		}
+
+		.detail {
+			position: relative;
+			width: 100%;
+			margin-left: 5%;
+			float: left;
+		}
+
+		h1 {
+			color: #013C4A;
+			margin-top: 1em;
+			margin-bottom: 1em;
+		}
+
+		p {
+			max-width: 32em;
+			margin-bottom: 1em;
+			color: #23637f;
+			line-height: 1.6em;
+		}
+
+		p:last-of-type {
+			margin-bottom: 2em;
+		}
+
+		.ix-link {
+			display: block;
+			margin-bottom: 3em;
+		}
+
+		@media (max-width: 900px) {
+			.wrapper {
+				text-align: center;
+				width: auto;
+			}
+
+			.detail,
+			.drift-demo-trigger {
+				float: none;
+			}
+
+			.drift-demo-trigger {
+				max-width: 100%;
+				width: auto;
+				margin: 0 auto;
+			}
+
+			.detail {
+				margin: 0;
+				width: auto;
+			}
+
+			p {
+				margin: 0 auto 1em;
+			}
+
+			.responsive-hint {
+				display: none;
+			}
+
+			.drift-bounding-box {
+				display: none;
+			}
+		}
+		input[type="text"]:focus, input[type="password"]:focus, input[type="number"]:focus, textarea:focus, select:focus {
+    border-color: #5da213 !important;
+}
+p:last-of-type {
+    margin-bottom: 0;
+}
+
+span.ui-slider-handle.ui-state-default.ui-corner-all {
+    background: #5da213;
+}
+.ui-slider-range.ui-widget-header.ui-corner-all {
+    background: #5da213 !important;
+}
+span.ui-slider-handle.ui-corner-all.ui-state-default {
+    border-radius: 100%;
+    background: black;
+    border: 6px solid #ffffff;
+    width: 20px;
+    background: #fff !important;
+    height: 20px;
+    box-shadow: 3px 4px 11px -3px #000000b3;
+    top: 0px;
+    cursor: grab;
+}
+	</style>
+<!--zoom image end here-->
+
+
+{{--    <script>--}}
+{{--		new Drift(document.querySelector('.drift-demo-trigger'), {--}}
+{{--			paneContainer: document.querySelector('.detail'),--}}
+{{--			inlinePane: 900,--}}
+{{--			inlineOffsetY: -85,--}}
+{{--			containInline: true,--}}
+{{--			hoverBoundingBox: true--}}
+{{--		});--}}
+{{--	</script>--}}
+
+
+
+<style type="text/css">
+    .overview .add-to-cart-panel
+    {
+        border-color: transparent; !important;
+    }
+
+    .master-column-wrapper .box-body
+    {
+        display: inline-block;
+        width: 50%;
+    }
+   
+
+/* carousel */
+.media-carousel
+{
+  margin-bottom: 0;
+  padding: 0 0px 30px 0px;
+  margin-top: 311px;
+}
+/* Previous button  */
+.media-carousel .carousel-control.left
+{
+  left: -12px;
+  background-image: none;
+  background: none repeat scroll 0 0 #222222;
+  border: 4px solid #FFFFFF;
+  border-radius: 23px 23px 23px 23px;
+  height: 40px;
+  width : 40px;
+  margin-top: 30px
+}
+/* Next button  */
+.media-carousel .carousel-control.right
+{
+  right: -12px !important;
+  background-image: none;
+  background: none repeat scroll 0 0 #222222;
+  border: 4px solid #FFFFFF;
+  border-radius: 23px 23px 23px 23px;
+  height: 40px;
+  width : 40px;
+  margin-top: 30px
+}
+/* Changes the position of the indicators */
+.media-carousel .carousel-indicators
+{
+  right: 50%;
+  top: auto;
+  bottom: 0px;
+  margin-right: -19px;
+}
+/* Changes the colour of the indicators */
+.media-carousel .carousel-indicators li
+{
+  background: #c0c0c0;
+}
+.media-carousel .carousel-indicators .active
+{
+  background: #333333;
+}
+.media-carousel img
+{
+  width: 250px;
+  height: auto
+}
+
+.col-md-3.alt-img {
+    padding: 3px;
+}
+
+/* End carousel */
+div#quickTab-specifications {
+    border: none !important;
+}
+div#quickTabs {
+    border: none !important;
+}
+.ui-widget-content {
+    background: none !important;
+}
+.ui-widget-header {
+    background: none !important;
+    border: none !important;
+}
+.write-review .form-fields {
+    overflow: inherit !important;
+    margin-top: 0px !important;
+}
+div#quickTab-reviews {
+    margin-top: 36px;
+}
+.delivery-div {
+    float: left;
+    margin-left: 44px;
+    width: 33%;
+    margin-bottom: 65px;
+}
+.overview p{
+    font-size: 16px;
+}
+
+ .overview {
+    float: left !important;
+    margin-left: 27px !important;
+    width: 42% !important;
+}
+ .overview.second-div {
+    float: left !important;
+    margin-left: 0 !important;
+    width: 29% !important;
+}
+.ui-tabs .ui-state-active.ui-tabs-active a{
+        background-color: #fafafa !important;
+    color: #1c94c4 !important;
+    border-bottom: 3px solid #8bc250 !important;
+}
+.ui-state-default, .ui-widget-content .ui-state-default, .ui-widget-header .ui-state-default {
+    border: 0;
+    background: transparent;
+}
+
+
+
+/* The Modal (background) */
+.modal {
+  display: none; /* Hidden by default */
+  position: fixed; /* Stay in place */
+  z-index: 1; /* Sit on top */
+  padding-top: 100px; /* Location of the box */
+  left: 0;
+  top: 0;
+  width: 100%; /* Full width */
+  height: 100%; /* Full height */
+  overflow: auto; /* Enable scroll if needed */
+  background-color: rgb(0,0,0); /* Fallback color */
+  background-color: rgba(0,0,0,0.4); /* Black w/ opacity */
+}
+
+/* Modal Content */
+.modal-content {
+  position: relative;
+  background-color: #fefefe;
+  margin: auto;
+  padding: 0;
+  border: 1px solid #888;
+  width: 80%;
+  box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2),0 6px 20px 0 rgba(0,0,0,0.19);
+  -webkit-animation-name: animatetop;
+  -webkit-animation-duration: 0.4s;
+  animation-name: animatetop;
+  animation-duration: 0.4s
+}
+
+/* Add Animation */
+@-webkit-keyframes animatetop {
+  from {top:-300px; opacity:0} 
+  to {top:0; opacity:1}
+}
+
+@keyframes animatetop {
+  from {top:-300px; opacity:0}
+  to {top:0; opacity:1}
+}
+
+/* The Close Button */
+.close {
+  color: white;
+  float: right;
+  font-size: 28px;
+  font-weight: bold;
+}
+
+.close:hover,
+.close:focus {
+  color: #000;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.modal-header {
+  padding: 2px 16px;
+  background-color: #5cb85c;
+  color: white;
+}
+
+.modal-body {padding: 2px 16px;}
+
+.modal-footer {
+  padding: 2px 16px;
+  background-color: #5cb85c;
+  color: white;
+}
+
+
+
+
+.wrap {
+    padding: 10px 15px;
+}
+#nlVal {
+	display:inline-block;
+}
+#slider {
+    width: 90%;
+    height: 10px;
+    background: lightgrey;
+    border-radius: 50px;
+}
+
+#slider label {
+    position: absolute;
+    width: 20px;
+    margin-top: 20px;
+    margin-left: -10px;
+    text-align:left;
+    font-size: 13px;
+}
+
+#slider label:last-of-type::after {
+    content: '+';
+}
+
+.ui-slider-handle.ui-state-default.ui-corner-all {
+    border-radius: 100%;
+    background: black;
+    border: 6px solid red;
+    width: 20px;
+    height: 20px;
+    top: -5px;
+		cursor:grab;
+}
+
+.ui-slider-handle.ui-state-active,
+.ui-slider-handle.ui-state-hover,
+.ui-slider-handle.ui-state-focus {
+    border: none;
+    outline: 0;
+}
+.ui-slider-horizontal .ui-slider-handle {
+    top: -8px !important;
+}
+div#slider {
+    background: #5da213 !important;
+}
+/*.ui-slider-handle.ui-state-active:after {*/
+/*    display:none !important;*/
+/*    content: 'miles';*/
+/*    position: absolute;*/
+/*    top: -40px;*/
+/*    left: -19px;*/
+/*    background: red;*/
+/*    color: white;*/
+/*    font-size: .700em;*/
+/*    padding: 5px 8px;*/
+/*}*/
+
+/*.ui-slider-handle.ui-state-active:before {*/
+/*    display:none !important;*/
+/*    content: '';*/
+/*    background: red;*/
+/*    position: absolute;*/
+/*    width: 10px;*/
+/*    height: 10px;*/
+/*    top: -20px;*/
+/*    transform: rotate(45deg);*/
+/*}*/
+
+
+
+
+
+
+.black_overlay {
+  display: none;
+  position: absolute;
+  top: 0%;
+  left: 0%;
+  width: 100%;
+  height: 100%;
+  background-color: black;
+  z-index: 1001;
+  -moz-opacity: 0.8;
+  opacity: .80;
+  filter: alpha(opacity=80);
+}
+.white_content {
+  display: none;
+  position: absolute;
+  top: 25%;
+  left: 25%;
+  width: 50%;
+  height: 50%;
+  padding: 16px;
+  border: 16px solid #5da213;
+  background-color: white;
+  z-index: 1002;
+  overflow: auto;
+}
+
+.header {
+    z-index: 1000 !important;
+}
+.header-menu.stick {
+    z-index: 5000 !important;
+}
+</style>
+
+
+
+
+
+
+
+
+<script>
+// Get the modal
+var modal = document.getElementById("myModal");
+
+// Get the button that opens the modal
+var btn = document.getElementById("myBtn");
+
+// Get the <span> element that closes the modal
+var span = document.getElementsByClassName("close")[0];
+
+// When the user clicks the button, open the modal 
+btn.onclick = function() {
+  modal.style.display = "block";
+}
+
+// When the user clicks on <span> (x), close the modal
+span.onclick = function() {
+  modal.style.display = "none";
+}
+
+// When the user clicks anywhere outside of the modal, close it
+window.onclick = function(event) {
+  if (event.target == modal) {
+    modal.style.display = "none";
+  }
+}
+</script>
+
+<!--image set start-->
+<script>
+    function setImageToMainPlace(img) {
+        $('#mainImage').attr('src', img);
+        var encq = window.btoa(img);
+        $('#editorLinkTag').attr('href', 'https://promowebsites.com.au/Editor/production?ref='+encq);
+    }
+</script>
+<!--image set end-->
+
+@section('seo')
+
+{{--    @php $newKayValue=""; @endphp--}}
+{{--    @foreach($pro as $proList)--}}
+{{--        @php $keyWords = str_replace(",","",$proList->product_name); $newKayValue .= $keyWords.","; @endphp--}}
+{{--    @endforeach--}}
+
+    <title>{{$product->product_name}} | Gun Web Systems Australia</title>
+        @php $descri = strip_tags($product->prod_long_description) @endphp
+    <meta name="description" content="{{substr(strip_tags($descri), 0, 150)}}">
+    <meta name="og:description" property="og:description" content="{{substr(strip_tags($descri), 0, 150)}}">
+    <meta name="og:title" property="og:title" content="{{$product->product_name}} | Gun Web Systems Australia">
+
+    <meta name="keywords" content="{{$descri}}">
+    <meta name="robots" content="index, follow">
+
+<link rel="canonical" href="https://promowebsites.com.au">
+<link rel="canonical" href="https://www.promowebsites.com.au">
+
+<link rel="canonical" href="http://promowebsites.com.au">
+<link rel="canonical" href="http://www.promowebsites.com.au">
+
+    <link rel="canonical" href="http://promowebsites.com.au/product_detail">
+    <link rel="canonical" href="http://www.promowebsites.com.au/product_detail">
+
+    <link rel="canonical" href="https://promowebsites.com.au/product_detail">
+    <link rel="canonical" href="https://www.promowebsites.com.au/product_detail">
+
+@endsection
+
+<div class="master-wrapper-content">
+    
+    <div id="light" class="white_content">
+  <a href="javascript:void(0)" onclick="document.getElementById('light').style.display='none';document.getElementById('fade').style.display='none'" style=" float: right; font-size: 13px; font-weight: 600; ">Close</a>
+  <div class="container">
+  
+  <form class="form-horizontal" action="">
+    <div class="form-group">
+      <label class="control-label col-sm-2" for="email">Name:</label>
+      <div class="col-sm-10">
+        <input type="text" class="form-control" id="name" placeholder="Enter your name" name="name">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="control-label col-sm-2" for="email">Contact Number:</label>
+      <div class="col-sm-10">
+        <input type="text" class="form-control" id="phone" placeholder="Enter contact number" name="phone">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="control-label col-sm-2" for="email">Email:</label>
+      <div class="col-sm-10">
+        <input type="email" class="form-control" id="email" placeholder="Enter email" name="email">
+      </div>
+    </div>
+    <div class="form-group">        
+      <div class="col-sm-10">
+        <button type="submit" class="btn btn-default">Submit</button>
+      </div>
+    </div>
+  </form>
+</div>
+  
+  </div>
+
+
+    <div class="ajax-loading-block-window" style="display: none">
+        <div class="loading-image">
+        </div>
+    </div>
+    <div class="master-column-wrapper">
+
+        <div class="box-body">
+            @if(session()->has('message'))
+                <div class="alert alert-success alert-dismissible col-md-6" style="background-color: #ffffff;border: 0;">
+                    <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
+                    {{ session()->get('message') }}
+                </div>
+            @endif
+        </div>
+
+        <div class="center-1">
+            <!--product breadcrumb-->
+
+            <div class="breadcrumb">
+                <ul>
+                    <li>
+                  <span itemscope itemtype="">
+                  <a href="#" itemprop="url">
+                  <span itemprop="title">Home</span>
+                  </a>
+                  </span>
+                        <span class="delimiter">/</span>
+                    </li>
+                    <li>
+                        <strong class="current-item">{{$breadcrumb->suco_name}}</strong>
+                        <span class="delimiter">/</span>
+                    </li>
+                    <li>
+                        <strong class="current-item">{{$product->product_name}}</strong>
+                    </li>
+                </ul>
+            </div>
+
+            @php
+                $proNAme = explode('/',$product->prod_image1);
+
+                $serverImagePath = 'https://www.mypromosearch.com.au/vcquotesystem/resources/product_images/'.$product->prod_supplier_code.'/'.$proNAme[3];
+            @endphp
+
+            <div class="page product-details-page">
+                 
+  </p>
+  
+  <div id="fade" class="black_overlay"></div>
+                <div class="page-body">
+                   
+                    <form action="{{route('EnquiryBasket')}}" id="product-details-form" method="post">
+                        <input type="hidden" name="_token" value="{{ csrf_token() }}">
+                        <div itemscope itemtype="" data-productid="29743">
+                            <div class="product-essential">
+                                <div class="gallery">
+                                    <div class="picture2">
+                                        <a href="#" title="{{$product->product_name}}" id="main-product-img-lightbox-anchor-29743">
+                                            @if(file_exists("public/".$product->prod_image1))
+                                        <div class="pro-img-details">
+                                            <div style="position: relative;width:100%;height:100%;border: none;">
+                                        			<div class="detail">
+
+                                        			<img id="mainImage" class="drift-demo-trigger" data-zoom="{{asset("public/".$product->prod_image1)}}" src="{{asset("public/".$product->prod_image1)}}" alt="Image 1" style="width:100%;height:100%;">
+                                        			</div>
+                                    	    </div>
+                                        </div>
+                                                <!--<img id="mainImagePlace" alt="{{$product->product_name}}" src="{{asset("public/".$product->prod_image1)}}" title="{{$product->product_name}}" itemprop="image" />-->
+                                            @php
+                                            $defaultImage = "public/".$product->prod_image1;
+                                            @endphp
+
+                                            @elseif(@GetImageSize($serverImagePath))
+                                            <div class="pro-img-details">
+                                                <div style="position: relative;width:100%;height:100%;border: none;">
+                                            			<div class="detail">
+
+                                            			<img id="mainImage" class="drift-demo-trigger" data-zoom="{{asset('https://www.mypromosearch.com.au/vcquotesystem/resources/product_images/'.$product->prod_supplier_code.'/'.$proNAme[3])}}" src="{{asset('https://www.mypromosearch.com.au/vcquotesystem/resources/product_images/'.$product->prod_supplier_code.'/'.$proNAme[3])}}" alt="Image 1" style="width:100%;height:100%;">
+                                            			</div>
+                                        	    </div>
+                                            </div>
+                                                <!--<img id="mainImagePlace" alt="{{$product->product_name}}" src="{{asset('https://www.mypromosearch.com.au/vcquotesystem/resources/product_images/'.$product->prod_supplier_code.'/'.$proNAme[3])}}" title="{{$product->product_name}}" itemprop="image" />-->
+                                            @else
+                                            <img alt="{{$product->product_name}}" src="{{asset('frontend_assets/images/No-image-available.png')}}" title="{{$product->product_name}}" />
+
+                                            @endif
+
+                                            @php
+                                                $defaultImage = 'https://www.mypromosearch.com.au/vcquotesystem/resources/product_images/'.$product->prod_supplier_code.'/'.$proNAme[3];
+
+                                            @endphp
+                                        </a>
+
+                                    </div>
+
+                                    @php
+                                                    $startCount=1;$endCount=4;
+                                                    $alternativeImages = array($defaultImage);
+                                                    if(!empty($alternativeViewList["Result"][0]["imges"])) {
+
+                                                        $newSplidArrayImagename = explode("/", $defaultImage);
+                                                        foreach($alternativeViewList["Result"][0]["imges"] as $images) {
+                                                            $newSplidArrayAlternativeImagename = explode("/", $images);
+                                                            if (end($newSplidArrayImagename) == end($newSplidArrayAlternativeImagename)) {
+                                                                $alternativeImagesAfterMerge = $alternativeViewList["Result"][0]["imges"];
+                                                                break;
+                                                            } else {
+                                                                $alternativeImagesAfterMerge = array_merge($alternativeImages, $alternativeViewList["Result"][0]["imges"]);
+                                                            }
+                                                        }
+                                                    } else {
+                                                        //$alternativeImagesAfterMerge = $alternativeImages;
+                                                    }
+                                    if (!empty($alternativeImagesAfterMerge)) {
+                                    @endphp
+
+                                    <div class='row'>
+                                        <div class='col-md-12'>
+                                          <div class="carousel slide media-carousel" id="media">
+                                            <div class="carousel-inner">
+
+                                                @foreach($alternativeImagesAfterMerge as $images)
+
+                                                @php
+                                                    if($startCount==1) {
+                                                @endphp
+
+                                              <div class="item  active">
+                                                <div class="row">
+
+                                                @php
+                                                    }
+                                                @endphp
+
+                                                  <div class="col-md-3 alt-img" >
+                                                    <img alt="" class="thumbnail" src="{{$images}}" onclick="setImageToMainPlace(this.src)">
+                                                  </div>
+
+                                                    @php
+                                                        if ($endCount == sizeof($alternativeImagesAfterMerge) && $startCount==$endCount) {
+                                                            print_r('</div></div>');
+                                                        } else {
+                                                            if($startCount==$endCount) {
+                                                                print_r('</div></div><div class="item"><div class="row">');
+                                                                $endCount += 4;
+                                                            }
+                                                            if ($startCount==sizeof($alternativeImagesAfterMerge)){
+                                                                print_r('</div></div>');
+                                                            }
+                                                        }
+                                                        $startCount++;
+                                                    @endphp
+                                                @endforeach
+
+
+                                             
+                                            </div>
+                                            <a data-slide="prev" href="#media" class="left carousel-control">‹</a>
+                                            <a data-slide="next" href="#media" class="right carousel-control">›</a>
+                                          </div>
+                                        </div>
+                                    </div>
+                                    @php } @endphp
+                                </div>
+                                <div class="overview">
+                                    <p><span style=" background: #8bc250; padding: 4px 8px; border-radius: 150px; color: #fff; font-weight: 600 !important; margin-right: 8px; font-size: 15px !important; ">1</span>How many do you want? (minimum 250)</p>
+                                    
+                                    
+                                    
+                        <input type="text" id="radiusAmount" style=" width: 15%; float: left; ">
+                        <div class="wrap" style=" width: 80%; display: flow-root; ">
+                           <div id="slider" class="ui-slider ui-corner-all ui-slider-horizontal ui-widget ui-widget-content">
+                               <span tabindex="0" class="ui-slider-handle ui-corner-all ui-state-default" style="left: 25%;"></span>
+                               <label style="left: 0%;">250</label>
+                               <label style="left: 33%;">500</label>
+                               <label style="left: 66%;">1000</label>
+                               <label style="left: 99%;">2500</label>
+                              
+                               </div>
+                        </div>
+
+<script>
+    $(function() {
+        var valMap = [250, 500, 1000, 2500];
+
+        $("#slider").slider({
+                max: valMap.length - 1,
+                slide: function(event, ui) {
+                    $("#radiusAmount").val(valMap[ui.value]);
+                }
+            })
+            .each(function() {
+
+                var opt = $(this).data().uiSlider.options;
+
+                var vals = opt.max - opt.min;
+
+
+                var arrayLength = valMap.length;
+                for (var i = 0; i < arrayLength; i++) {
+
+                    var el = $('<label>' + (valMap[i]) + '</label>').css('left', (i / vals * 100) + '%');
+
+                    $("#slider").append(el);
+
+                }
+
+            });
+    });
+
+</script>
+
+
+                                    
+                                   
+                        <br>
+                        <input type="hidden" id="priceRangeMinValueInput" name="range_1_min" />
+                        <input type="hidden" id="priceRangeMaxValueInput" name="range_1_max" />
+                        
+                        <p style="margin-top: 45px;">
+                            <span style=" background: #8bc250; padding: 4px 8px; border-radius: 150px; color: #fff; font-weight: 600 !important; margin-right: 8px; font-size: 15px !important; ">2</span>
+                            How would you like the logo applied?
+                        </p>
+                        
+                        
+                        <!--<select class="selectpicker" multiple data-live-search="true">-->
+                        <!--  <option>Mustard</option>-->
+                        <!--  <option>Ketchup</option>-->
+                        <!--  <option>Relish</option>-->
+                        <!--</select>-->
+              
+                   
+                            @if($decoration!=NULL)
+                                 <div class="product-name">
+                                     <!--<br/>-->
+                                     <!--<h5><b>Decoration Option:</b></h5>-->
+                                    <select style="width:45%;" id="decoration" name="decoration" class="selectpicker" multiple data-live-search="true">
+                                        <!--<option>Select Decoration</option>-->
+                                        @foreach($decoration as $deco)
+                                            <option value="{{$deco->deco_print_type}}-{{$product->prod_max_qty}}">{{$deco->deco_name}} - {{$deco->deco_print_type}}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            @endif
+                                    
+                                    
+                                    <p style="text-align: right;margin-bottom: 0;font-size: 15px;color: #928f8f;">Unit Price &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; $2.39</p>
+                                    <p style=" text-align: right;margin-bottom: 0;font-size: 15px;color: #928f8f;">Setup &nbsp;&nbsp;&nbsp;&nbsp; $135.00</p>
+                                    <hr style="margin-top: 4px;margin-bottom: 8px;border: 1px solid #cecaca;">
+                                    <p style="text-align: right;margin-bottom: 0;font-size: 15px;color: #928f8f;">Total &nbsp;&nbsp;&nbsp; $6110.00</p>
+                                </div>
+                                <div class="overview second-div">
+                                    <p><span style=" background: #8bc250; padding: 4px 8px; border-radius: 150px; color: #fff; font-weight: 600 !important; margin-right: 8px; font-size: 15px !important; ">3</span>Place an order or get a quote</p>
+                                    <a href="" class="btn btn-sucess" style="background: linear-gradient(#9dce69, #5da213);padding: 11px 40px;font-size: 24px;margin: auto;color: #fff;width: 83%;margin-bottom: 5px;display: block;">Create Order</a>
+                                    <p style="font-size: 12px;text-align: center;">We'll send you a mock uo of your artwork and <br/>confirm pricing - <span style="font-size: 12px !important;color: #1973ac;font-weight: 600 !important;">obligation free</span></p>
+                                    
+                                    <a href="" class="btn btn-sucess" style="background: linear-gradient(#f59364, #bd661b);padding: 11px 40px;font-size: 24px;margin: auto;color: #fff;width: 83%;margin-bottom: 5px;display: block;">Instant Quote</a>
+                                    <p style="font-size: 12px;text-align: center;">Get an Quote Valid for 30 Days based <br/>on selection above <span style="font-size: 12px !important;color: #1973ac;font-weight: 600 !important;">right now</span></p>
+                                    
+                                   
+
+                                    
+
+                                </div>
+                                
+                                
+                                 <div class="delivery-div">
+                                    <img src="{{asset('frontend_assets/images/delivery.png')}}" style="width: 17%;float: left;margin-right: 9px;">
+                                    <p style=" color: #e0743a; font-size: 15px; ">Expected dispatch date<br/> 
+                                    <input type="date" id="birthday" name="birthday" style=" border: 0px solid; ">
+                                        <!--<span style=" color: #000; font-size: 15px; ">May 03, 2021 </span> -->
+                                        <a href="#" style=" color: #04bec7; font-size: 15px; ">Details</a>
+                                    </p>
+                                    
+                                </div>
+                                <div class="delivery-div">
+                                    <img src="{{asset('frontend_assets/images/delivery.png')}}" style="width: 17%;float: left;margin-right: 9px;"><p style=" color: #e0743a; font-size: 15px; ">Need it sooner?<br/><a href="javascript:void(0)" onclick="document.getElementById('light').style.display='block';document.getElementById('fade').style.display='block'" style=" color: #04bec7; font-size: 15px; ">Contact us</a> <span style=" color: #000; font-size: 15px; "> for express options </span> </p>
+                                    
+                                </div>
+                                <p><br/></p>
+                                
+                                 <div style="text-align: center; ">
+                                    <p style="margin-left: 373px;font-size: 17px; display: initial;">Interested? You can also ...</p>
+                                    
+                                </div>
+                                
+                                <div style="margin: auto;width: 66%;float: right;">
+                                    <a href="" style="background: linear-gradient(#1a7cc1, #175f7b);padding: 11px 30px;font-size: 18px;color: #fff;width: 27%;border-radius: 7px;margin-right: 40px;margin-bottom: 5px;float: left;text-align: center;margin-top: 25px;margin-left: 0;"><i class="fa fa-tag" style=" font-size: 35px; float: left; "></i> See a Virtual Sample</a>
+                                    <a href="" style="background: linear-gradient(#1a7cc1, #175f7b);padding: 11px 43px;font-size: 18px;color: #fff;width: 27%;border-radius: 7px;margin-right: 42px;margin-bottom: 5px;float: left;text-align: center;margin-top: 25px;"><i class="fa fa-check" style=" font-size: 35px; float: left; "></i>Request a Sample</a>
+                                    <a href="" style="background: linear-gradient(#1a7cc1, #175f7b);padding: 11px 44px;font-size: 18px;color: #fff;width: 27%;border-radius: 7px;margin-right: 31px;margin-bottom: 5px;float: left;text-align: center;margin-top: 25px;"><i class="fa fa-heart" style=" font-size: 35px; float: left; "></i>Add to Wishlist</a>
+                                </div>
+                                 <div style="margin: auto;width: 67%;float: right;">
+                                     <span style="float: left;font-size: 12px !important;margin-right: 45px;display: block;margin-left: 14px;text-align: center;">See your logo on this product now!</span>
+                                     <span style="font-size: 12px !important;margin-right: 35px;display: block;text-align: center;float: left;">Order an unbranded sample now!<br>Samples under $10 are free.</span>
+                                     <span style="font-size: 12px !important;margin-right: 0;display: block;text-align: center;float: left;">Add products to your Wishlist then email<br>your list to colleagues or yourself</span>
+                                 </div>
+                                
+                               <div class="add-to-cart">
+                                        <!--<div class="add-to-cart-panel" style="margin-left: 0px;">-->
+                                        <!--    <input type="submit" id="add-to-cart-button-29743" class="button-1 add-to-cart-button" value="Enquiry Basket" data-productid="29743" />-->
+                                        <!--</div>-->
+                                        
+                                        
+                                        <!--@if($sysLogo->sysm_value!='off')-->
+                                        <!--    <div class="add-to-cart-panel" style="margin-left: 6px;">-->
+                                        <!--        <a href="https://promowebsites.com.au/Editor/production?ref={{asset('https://www.mypromosearch.com.au/vcquotesystem/resources/product_images/'.$product->prod_supplier_code.'/'.$proNAme[3])}}" id="editorLinkTag" target="_blank">-->
+                                        <!--            <input type="button" id="" class="button-1 add-to-cart-button" value="Add Logo" />-->
+                                        <!--        </a>-->
+                                        <!--    </div>-->
+                                        <!--@endif-->
+                                        
+                                        <a href="" class="btn btn-sucess" style=" background: linear-gradient(#9dce69, #5da213); padding: 8px 40px; font-size: 19px; color: #fff; width: 65%; margin-bottom: 5px;">Create Order</a>
+                                        <a href="" class="btn btn-sucess" style=" background: linear-gradient(#9dce69, #5da213); padding: 8px 40px; font-size: 19px; color: #fff; width: 65%;  margin-bottom: 5px;">Instant Quote</a>
+                                        
+                                        
+                                    </div>
+                                <!--gift card-->
+                            </div>
+
+                        </div>
+                    </form>
+
+                            <div data-ajaxenabled="false" class="productTabs ui-tabs ui-widget ui-widget-content ui-corner-all" id="quickTabs">
+                                <div class="productTabs-header">
+                                    <ul class="ui-tabs-nav ui-helper-reset ui-helper-clearfix ui-widget-header ui-corner-all" role="tablist" style="float: left;display: block;">
+                                        <li class="ui-state-default ui-corner-top ui-tabs-active ui-state-state-active" role="tab" tabindex="0" aria-controls="quickTab-cat" aria-labelledby="ui-id-1" aria-selected="true">
+                                            <a href="#quickTab-cat" class="ui-tabs-anchor" role="presentation" tabindex="-1" id="ui-id-1">Description</a>
+                                        </li>
+                                        <li class="ui-state-default ui-corner-top ui-tabs ui" role="tab" tabindex="0" aria-controls="quickTab-specifications" aria-labelledby="ui-id-2" aria-selected="false">
+                                            <!--<a href="#quickTab-specifications" class="ui-tabs-anchor" role="presentation" tabindex="-1" id="ui-id-2">More Details</a>-->
+                                            <a href="#quickTab-specifications" class="ui-tabs-anchor" role="presentation" tabindex="-1" id="ui-id-2">Colours</a>
+                                        </li>
+                                        <li class="ui-state-default ui-corner-top" role="tab" tabindex="-1" aria-controls="quickTab-reviews" aria-labelledby="ui-id-3" aria-selected="false">
+                                            <!--<a href="#quickTab-reviews" class="ui-tabs-anchor" role="presentation" tabindex="-1" id="ui-id-3">Quick Quote</a>-->
+                                            <a href="#quickTab-reviews" class="ui-tabs-anchor" role="presentation" tabindex="-1" id="ui-id-3">Reviews</a>
+                                        </li>
+                                        <li class="ui-state-default ui-corner-top" role="tab" tabindex="-1" aria-controls="quickTab-reviews" aria-labelledby="ui-id-4" aria-selected="false">
+                                            <a href="#quickTab-stock" class="ui-tabs-anchor" role="presentation" tabindex="-1" id="ui-id-4">Stock</a>
+                                        </li>
+                                        <li class="ui-state-default ui-corner-top" role="tab" tabindex="-1" aria-controls="quickTab-reviews" aria-labelledby="ui-id-5" aria-selected="false">
+                                            <a href="#quickTab-adsearch" class="ui-tabs-anchor" role="presentation" tabindex="-1" id="ui-id-5">Advanced Search</a>
+                                        </li>
+
+                                        @if(isset(Auth::user()->user_name)!='')
+                                        <li class="ui-state-default ui-corner-top" role="tab" tabindex="-1" aria-controls="quickTab-AdminOnly" aria-labelledby="ui-id-6" aria-selected="false">
+                                            <a href="#quickTab-AdminOnly" class="ui-tabs-anchor" role="presentation" tabindex="-1" id="ui-id-6">Admin Only</a>
+                                        </li>
+                                        @endif
+                                    </ul>
+                                    <!--<a href="{{url('contactus')}}" style="float: left;padding: 10px 27px;font-size: 14px;">Contact</a>-->
+                                </div>
+                                <div class="productTabs-body">
+                                    
+                                    
+                                    <div id="quickTab-cat" aria-labelledby="ui-id-1" class="ui-tabs-panel ui-widget-content ui-corner-bottom" role="tabpanel" style="display: block;" aria-expanded="true" aria-hidden="false" aria-live="polite">
+                                    
+                                    
+                                    
+                                    
+                                     <div class="product-name">
+                                        <h1 itemprop="name">
+                                            <input type="hidden" name="proCode" value="{{$product->prod_product_code}}">
+                                            <input type="hidden" name="proSeo" value="{{$product->prod_seo_title}}">
+                                            {{$product->product_name}}
+                                        </h1>
+                                    </div>
+
+                                    <div class="short-description">
+                                        {!! $longDescription !!}
+                                    </div>
+
+
+                                    <!--SKU, MAN, GTIN, vendor-->
+                                    <div class="additional-details">
+                                    </div>
+                                    <!--delivery-->
+
+                                    <div class="prices" itemprop="offers" itemscope itemtype="http://schema.org/Offer">
+                                        <div class="product-price">
+                                            @if(($sysfromPrice->sysm_value!='off') || (isset(Auth::user()->user_name)!=''))
+                                            <table border="0" cellspacing="1" cellpadding="0" class="table" style=" font-size: 12px; color: #000; ">
+                                                <thead>
+{{--                                                <tr>--}}
+{{--                                                    <th align="left">Quantity</th>--}}
+
+{{--                                                        <th align="left">{{$qtyBreak->qty}}</th>--}}
+
+
+{{--                                                </tr>--}}
+                                                </thead>
+                                                <tbody>
+
+                                                <tr>
+
+
+                                                        @php
+                                                          if($product->prod_supp_margin!='0.00')
+                                                                    {
+                                                                          $totPrice = ($product->prod_supp_margin * $product->prod_from_price);
+                                                                          $finalTot = number_format($totPrice,2);
+
+                                                                    }elseif($product->prod_supp_margin=='0.00' AND $product->supp_margin!='' AND $product->supp_margin!='0.00')
+                                                                      {
+                                                                          $totPrice = ($product->supp_margin * $product->prod_from_price);
+                                                                          $finalTot = number_format($totPrice,2);
+                                                                      }else
+                                                                  {
+                                                                      $totPrice = (1 * $product->prod_from_price);
+                                                                      $finalTot = number_format($totPrice,2);
+                                                                  }
+                                                        @endphp
+                                                        <th align="left">Price From : <span id="fromPrice" style="font-size: 12px!important;">${{$finalTot}}</span></th>
+
+
+
+                                                </tr>
+
+                                                <tr>
+{{--                                                    <td align="left">Select</td>--}}
+
+
+                                                        <td align="left"><input type="hidden" name="qty_price[]" value="{{$qtyBreak->qty}}-{{$finalTot}}"></td>
+
+
+                                                </tr>
+                                                </tbody>
+                                            </table>
+                                            @endif
+
+                                                <input type="hidden" name="qty_price[]" value="{{$qtyBreak->qty}}-{{$product->prod_from_price}}">
+
+                                                @if(($sysQtyPrice->sysm_value!='off'))
+                                                <table border="0" cellspacing="1" cellpadding="0" class="table">
+                                                    <thead>
+                                                    <tr>
+                                                        <th align="left">Quantity</th>
+
+                                                        @foreach($qtyDetail as $qtbr)
+                                                            <th align="left"> {{$qtbr->quab_quantity}}</th>
+                                                        @endforeach
+
+                                                    </tr>
+                                                    </thead>
+                                                    <tbody>
+
+                                                    <tr>
+                                                        <td align="left">Unit Price</td>
+
+                                                        @foreach($qtyDetail as $qtbr)
+
+                                                            @php
+
+                                                                if(!empty($qtbr->suppm_margin))
+                                                            {
+                                                                if($qtbr->suppm_margin!='')
+                                                                    {
+                                                                        $totPrice = ($qtbr->suppm_margin * $qtbr->quab_price);
+                                                                        $finalTot = number_format($totPrice,2);
+                                                                    }elseif($product->supp_margin!='' AND $product->supp_margin!='0.00')
+                                                                    {
+                                                                        $totPrice = ($product->supp_margin * $qtbr->quab_price);
+                                                                        $finalTot = number_format($totPrice,2);
+                                                                    }else
+                                                                        {
+                                                                            $totPrice = (1 * $qtbr->quab_price);
+                                                                            $finalTot = number_format($totPrice,2);
+                                                                        }
+                                                            }else{
+                                                                if($product->supp_margin!='' AND $product->supp_margin!='0.00')
+                                                                    {
+                                                                        $totPrice = ($product->supp_margin * $qtbr->quab_price);
+                                                                        $finalTot = number_format($totPrice,2);
+                                                                    }else
+                                                                        {
+                                                                            $totPrice = (1 * $qtbr->quab_price);
+                                                                            $finalTot = number_format($totPrice,2);
+                                                                        }
+                                                            }
+                                                            @endphp
+
+                                                            <th align="left"> {{$finalTot}}</th>
+                                                        @endforeach
+
+                                                    </tr>
+
+                                                    </tbody>
+                                                </table>
+                                                @endif
+
+                                        </div>
+                                        <meta itemprop="priceCurrency" content="AUD" />
+                                    </div>
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    </div>
+                                    
+                                    <div id="quickTab-specifications" aria-labelledby="ui-id-2" class="ui-tabs-panel ui-widget-content ui-corner-bottom" role="tabpanel" style="display: none;" aria-expanded="true" aria-hidden="false" aria-live="polite">
+                                        <div class="product-specs-box">
+                                            <div class="table-wrapper">
+                                                <table class="data-table">
+                                                    <colgroup>
+                                                        <col width="25%">
+                                                        <col>
+                                                    </colgroup>
+                                                    <tbody>
+                                                    <tr class="odd">
+                                                        <td class="spec-name">
+                                                            Min Order Quantity
+                                                        </td>
+                                                        <td class="spec-value">
+                                                            {{$MinQty->qty}}
+                                                        </td>
+                                                    </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    
+                                    <div id="quickTab-reviews" aria-labelledby="ui-id-3" class="ui-tabs-panel ui-widget-content ui-corner-bottom" role="tabpanel" style="display: none;" aria-expanded="false" aria-hidden="true" aria-live="polite">
+                                        <div class="product-reviews-page" id="updateTargetId">
+                                            <form action="{{route('QuickQuoteEmail')}}" method="get" id="form">
+                                            <div class="write-review">
+                                                <div class="form-fields">
+                                                    <div class="inputs">
+                                                        <label for="QuickQuote_FullName">Full name</label>
+                                                        <input type="text" value="" placeholder="Full name" name="QuickQuote_FullName" id="QuickQuote_FullName" data-val-required="Enter your name" data-val="true" class="contact_tab_fullname review-title" required>
+
+                                                    </div>
+                                                    <div class="inputs">
+                                                        <label for="QuickQuote_Email">Email</label>
+                                                        <input type="text" value="" placeholder="Email" name="QuickQuote_Email" id="QuickQuote_Email" data-val-required="Enter email" data-val-email="Wrong email" data-val="true" class="contact_tab_email review-title" required>
+
+                                                    </div>
+                                                    <div class="inputs">
+                                                        <label for="QuickQuote_Quantity">Quantity</label>
+                                                        <input type="hidden" name="proCode" value="{{$product->prod_product_code}}">
+                                                        <input type="hidden" name="proSeo" value="{{$product->prod_seo_title}}">
+                                                        <input type="hidden" name="proName" value="{{$product->product_name}}">
+                                                        <input type="text" value="" placeholder="Quantity" name="QuickQuote_Quantity" id="QuickQuote_Quantity" data-val-required="Enter Quantity" data-val="true" class="contact_tab_email review-title" required>
+                                                    </div>
+                                                    <div class="inputs">
+                                                        <label for="QuickQuote_PrintColours">Select Print Colours</label>
+                                                        <select name="QuickQuote_PrintColours" id="QuickQuote_PrintColours" data-val-required="Select Print Colours" data-val="true" required>
+                                                            <option value="">Print Colours</option>
+                                                            <option value="1">1</option>
+                                                            <option value="2">2</option>
+                                                            <option value="3">3</option>
+                                                            <option value="4">4 or More</option>
+                                                        </select>
+
+                                                    </div>
+                                                   <div class="inputs">
+                                                        <label for="QuickQuote_Company">Company</label>
+                                                        <input type="text" value="" placeholder="Company" name="QuickQuote_Company" id="QuickQuote_Company" data-val-required="Enter Company" data-val="true" class="contact_tab_email review-title" required>
+
+                                                    </div>
+                                                    <div class="inputs">
+                                                        <label for="QuickQuote_State">State</label>
+                                                        <input type="text" value="" placeholder="State" name="QuickQuote_State" id="QuickQuote_State" data-val-required="Enter State" data-val="true" class="contact_tab_email review-title" required>
+
+                                                    </div>
+                                                    <div class="inputs">
+                                                        <label for="QuickQuote_TelNumber">Tel Number</label>
+                                                        <input type="text" value="" placeholder="Tel Number" name="QuickQuote_TelNumber" id="QuickQuote_TelNumber" data-val-required="Enter TelNumber" data-val="true" class="contact_tab_email review-title" required>
+
+                                                    </div>
+
+                                                    <div class="g-recaptcha" data-sitekey="6LdempQaAAAAAEhd4WIgxViWJHwHn98Q-mdaP4ZO" style=" margin: auto; display: table; "></div>
+
+                                                </div>
+
+                                                <div id="updateTargetId-please-wait" class="please-wait-small" style="display:none;"> Please wait</div>
+                                                <div class="buttons">
+                                                    <input type="submit" value="Send Enquiry" class="button-1 write-product-review-button" name="send-email" id="send-contact-us-form1">
+                                                </div>
+                                            </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                    <div id="quickTab-stock" aria-labelledby="ui-id-4" class="ui-tabs-panel ui-widget-content ui-corner-bottom" role="tabpanel" style="display: none;" aria-expanded="false" aria-hidden="true" aria-live="polite">
+                                        <p>stock</p>
+                                    </div>
+                                    <div id="quickTab-adsearch" aria-labelledby="ui-id-5" class="ui-tabs-panel ui-widget-content ui-corner-bottom" role="tabpanel" style="display: none;" aria-expanded="false" aria-hidden="true" aria-live="polite">
+                                        <div class="side-1" style=" margin-top: 45px; ">
+    <div class="block filter-block block-category-navigation">
+                    <form action="{{route('SearchProduct')}}" method="get" id="configform">
+                        <div class="title" style="margin-bottom: 2px;">
+                            <strong>Product Search</strong>
+                        </div>
+                        <input type="text" name="proName" style="width: 100%;" placeholder="Enter keyword(s)">
+                        <select id="subCate" name="subCate" style=" width: 100%; margin-bottom: 2px;">
+                            <option selected="selected" value="">Sub Categories List</option>
+                            @foreach($subCateList as $subCateOne)
+                                <option value="{{$subCateOne->id}}">{{$subCateOne->suco_name}}</option>
+                            @endforeach
+                        </select>
+                        <select id="suppCode" name="suppCode" style=" width: 100%; margin-bottom: 2px;">
+                            <option value="">Range List</option>
+                            @foreach($suppList as $suppList)
+                                <option value="{{$suppList->supp_code}}">{{$suppList->supp_name}}</option>
+                            @endforeach
+                        </select>
+                        <div data-role="page">
+                            <div data-role="main" class="ui-content">
+                                <div class="rangeslider">
+                                    <p id="amount" style="text-align: center; font-size: 21px;margin-bottom: 0px !important;color: #000000; font-weight: unset;" ></p>
+                                    <div id="slider-range"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <br>
+                        <input type="hidden" id="priceRangeMinValueInput" name="range_1_min" />
+                        <input type="hidden" id="priceRangeMaxValueInput" name="range_1_max" />
+                        <button class="btn btn-primary" type="submit" style="margin-right: 20px; background: #63b2df; border: none;">GO</button>
+                    </form>
+                </div>
+        </div>
+                                    </div>
+
+                                    <div id="quickTab-AdminOnly" aria-labelledby="ui-id-6" class="ui-tabs-panel ui-widget-content ui-corner-bottom" role="tabpanel" style="display: none;" aria-expanded="false" aria-hidden="true" aria-live="polite">
+                                        <div class="write-review" id="contact-us-tab">
+                                            <p>Product Code: {{$product->prod_product_code}}</p>
+                                            <p>Supplier Code: {{$product->prod_supplier_code}}</p>
+
+                                            <div id="">
+                    					<table border="0" cellspacing="1" cellpadding="0" class="table">
+                    						<thead>
+                    							<tr>
+                    								<th align="left">Quantity</th>
+
+                                                    @foreach($qtyDetail as $qtbr)
+                    								<th align="left"> {{$qtbr->quab_quantity}}</th>
+                                                    @endforeach
+
+                    							</tr>
+                    						</thead>
+                    						<tbody>
+
+                    							<tr>
+                    								<td align="left">Unit Price</td>
+
+                                                    @foreach($qtyDetail as $qtbr)
+
+                                                        @php
+                                                            if(!empty($qtbr->suppm_margin))
+                                                            {
+                                                                if($qtbr->suppm_margin!='')
+                                                                    {
+                                                                        $totPrice = ($qtbr->suppm_margin * $qtbr->quab_price);
+                                                                        $finalTot = number_format($totPrice,2);
+                                                                    }elseif($product->supp_margin!='' AND $product->supp_margin!='0.00')
+                                                                    {
+                                                                        $totPrice = ($product->supp_margin * $qtbr->quab_price);
+                                                                        $finalTot = number_format($totPrice,2);
+                                                                    }else
+                                                                        {
+                                                                            $totPrice = (1 * $qtbr->quab_price);
+                                                                            $finalTot = number_format($totPrice,2);
+                                                                        }
+                                                            }else{
+                                                                if($product->supp_margin!='' AND $product->supp_margin!='0.00')
+                                                                    {
+                                                                        $totPrice = ($product->supp_margin * $qtbr->quab_price);
+                                                                        $finalTot = number_format($totPrice,2);
+                                                                    }else
+                                                                        {
+                                                                            $totPrice = (1 * $qtbr->quab_price);
+                                                                            $finalTot = number_format($totPrice,2);
+                                                                        }
+                                                            }
+                                                        @endphp
+
+                                                        <th align="left"> {{$finalTot}}</th>
+                                                    @endforeach
+
+                    							</tr>
+
+
+                    						</tbody>
+                    					</table>
+                    					</div>
+
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+
+
+                </div>
+            </div>
+        </div>
+
+
+
+    </div>
+</div>
+<script src="https://promomojo.com.au/promo/js/zoomImage/Drift.js"></script>
+	
+	<script>
+		new Drift(document.querySelector('.drift-demo-trigger'), {
+			paneContainer: document.querySelector('.detail'),
+			inlinePane: 900,
+			inlineOffsetY: -85,
+			containInline: true,
+			hoverBoundingBox: true
+		});
+	</script>
+<script>
+    var mainImageForEditor = document.getElementById("mainImage").src;
+    var enc = window.btoa(mainImageForEditor);
+    console.log(mainImageForEditor);
+    $('#editorLinkTag').attr('href', 'https://promo.brandservicespw.gwshostingserver.com.au/Editor/EditorDemo01/production?ref='+enc);
+</script>
+<script type="text/javascript">
+    $( "#decoration" ).change(function() {
+        var decoCode = $(this).attr("value");
+        $.ajax({
+            url:"{{ route('getDecoPrice') }}",
+            type:"GET",
+            data:{'decoId':decoCode},
+            success: function (data)
+            {
+                 @php
+                    foreach($qtyDetail as $qtbr)
+                    {
+                        if(!empty($qtbr->suppm_margin))
+                        {
+                            if($qtbr->suppm_margin!='')
+                             $suppm = $qtbr->suppm_margin;
+                            else
+                             $suppm = $product->supp_margin;
+                        }else
+                            {
+                             $suppm = $product->supp_margin;
+                            }
+                    }
+                 @endphp
+
+                var amount = data.split("_");
+
+                $finalAmount = (Number(amount[1])/{{$qtyBreak->qty}});
+                $totAmount = (Number($finalAmount)+Number(amount[0]));
+                $fintotAmount = (Number($totAmount)*Number({{$suppm}}));
+                $frmPrice = (Number($fintotAmount) + Number({{$finalTot}}));
+
+                $('span#fromPrice').html('$'+(Number($frmPrice)).toFixed(2));
+            }
+        });
+    });
+</script>
+
+
+ <script>
+      $('select').selectpicker();
+  </script>    
+
+@endsection

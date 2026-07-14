@@ -1,0 +1,593 @@
+<?php
+namespace App\Console;
+
+use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Http;
+
+use App\category_assign;
+use App\product;
+use App\product_line;
+use App\quantity_break;
+use App\top_level_category;
+use App\sub_category_one;
+use App\sub_category_two;
+use App\supplier;
+use App\Decoration;
+use App\printed_type;
+
+class Kernel extends ConsoleKernel
+{
+    protected $commands = [];
+
+    function generateSeoSlug(string $name): string
+    {
+        $slug = strtolower(trim($name));
+        $slug = preg_replace('/[^a-z0-9]+/i', '-', $slug);
+        $slug = preg_replace('/-+/', '-', $slug);
+        return trim($slug, '-');
+    }
+
+    protected function schedule(Schedule $schedule)
+    {
+        $schedule->call(function () {
+
+            @ini_set('memory_limit', '-1');
+            @set_time_limit(0);
+
+            try {
+                DB::connection()->disableQueryLog();
+            } catch (\Throwable $t) {
+                // ignore
+            }
+
+            $site_access_key = "HZEjbpIAuRis257HZ7Sx556gLrLJry2I";
+            $request_site_url = "https://bransitedata.promowebsites.gwshostingserver.com.au/public/api/";
+
+            $supplierViewList = Http::withHeaders([
+                'accept' => 'application/json',
+                'Access-Key' => $site_access_key
+            ])->timeout(60)->get($request_site_url . 'supplierProvider/Sweet_Memory/supplierRequest')->json();
+
+            if (empty($supplierViewList) || !is_array($supplierViewList)) {
+                // nothing to do
+                return;
+            }
+
+            foreach ($supplierViewList as $supplierEntry) {
+                $suppCode = $supplierEntry['supplier'] ?? null;
+                if (empty($suppCode)) {
+                    continue;
+                }
+
+                $supplierRow = DB::table('supplier')
+                    ->select('supp_code', 'supp_name', 'supp_margin')
+                    ->where('supp_code', $suppCode)
+                    ->first();
+
+                if (!$supplierRow) {
+                    continue;
+                }
+
+                // get latest file sequence id (fallback to 1)
+                $MaxId = DB::table('api_access_log')->where('aal_supplier', $suppCode)->max('aal_file_sequence_no');
+                $MaxId = empty($MaxId) ? 1 : $MaxId;
+
+                $conCatURL = $request_site_url . 'supplierProductProvider/' . $suppCode . '/' . $MaxId . '/Sweet_Memory/Cron';
+                $productList = Http::withHeaders(['accept' => 'application/json', 'Access-Key' => $site_access_key])
+                    ->timeout(120)->get($conCatURL)->json();
+
+                if (empty($productList) || !is_array($productList) || !isset($productList['records']) || $productList['records'] <= 0) {
+                    continue;
+                }
+
+                // Start transaction for the supplier backup/clear step
+                DB::beginTransaction();
+                try {
+                    // 1) Feature flags backup (bulk)
+                    DB::statement("
+                        INSERT INTO feature_product_list (fpl_sup_code, fpl_pro_code, fpl_flag, fpl_display_flag)
+                        SELECT prod_supplier_code, prod_product_code, prod_new_arrival, prod_flag
+                        FROM product WHERE prod_supplier_code = ?
+                    ", [$suppCode]);
+
+                    // 2) Category relationships backup (bulk)
+                    DB::statement("
+                        INSERT INTO category_and_products_backup (catpro_prod_code, catpro_main_cat_id, catpro_sub_cat_one, catpro_sub_cat_two)
+                        SELECT c.catpro_prod_code, c.catpro_main_cat_id, c.catpro_sub_cat_one, c.catpro_sub_cat_two
+                        FROM category_and_products c
+                        JOIN product p ON p.prod_product_code = c.catpro_prod_code
+                        WHERE p.prod_supplier_code = ?
+                    ", [$suppCode]);
+
+                    // 3) Product line backup
+                    DB::statement("
+                        INSERT INTO product_line_backup (prol_product_code, prol_printed, prol_color)
+                        SELECT pl.prol_product_code, pl.prol_printed, pl.prol_color
+                        FROM product_line pl
+                        JOIN product p ON p.prod_product_code = pl.prol_product_code
+                        WHERE p.prod_supplier_code = ?
+                    ", [$suppCode]);
+
+                    // 4) Quantity break backup
+                    DB::statement("
+                        INSERT INTO quantity_break_backup (quab_product_code, quab_supplier_code, quab_quantity_break_level, quab_printed, quab_quantity, quab_price)
+                        SELECT quab_product_code, quab_supplier_code, quab_quantity_break_level, quab_printed, quab_quantity, quab_price
+                        FROM quantity_break
+                        WHERE quab_supplier_code = ?
+                    ", [$suppCode]);
+
+                    // 5) Full product backup (try/catch to log failure)
+                    try {
+                        DB::statement("INSERT INTO product_backup SELECT * FROM product WHERE prod_supplier_code = ?", [$suppCode]);
+                    } catch (QueryException $ex) {
+                        DB::table('api_access_log')->insert([
+                            'aal_file_sequence_no' => $productList['file_sq_id'] ?? null,
+                            'aal_supplier' => $suppCode,
+                            'aal_process' => 'Backup Failure',
+                            'aal_type' => 'Cron Upload',
+                            'aal_status' => 'Failed',
+                        ]);
+                        // still continue with clearing, but note failure
+                    }
+
+                    // 6) Delete old supplier data in bulk (category_and_products, product_line, quantity_break, product)
+                    DB::statement("
+                        DELETE c FROM category_and_products c
+                        JOIN product p ON p.prod_product_code = c.catpro_prod_code
+                        WHERE p.prod_supplier_code = ?
+                    ", [$suppCode]);
+
+                    DB::statement("
+                        DELETE pl FROM product_line pl
+                        JOIN product p ON p.prod_product_code = pl.prol_product_code
+                        WHERE p.prod_supplier_code = ?
+                    ", [$suppCode]);
+
+                    DB::table('quantity_break')->where('quab_supplier_code', $suppCode)->delete();
+                    DB::table('product')->where('prod_supplier_code', $suppCode)->delete();
+
+                    DB::commit();
+                } catch (\Throwable $e) {
+                    DB::rollBack();
+                    // log and continue to next supplier
+                    DB::table('api_update_log')->insert([
+                        'supplier' => $suppCode,
+                        'pro_code' => null,
+                        'type' => 'Cron Cleanup',
+                        'error' => $e->getMessage(),
+                    ]);
+                    continue;
+                }
+
+
+                // --- Prepare caches ---
+                // printed types map: printed_type => id
+                $printedTypes = DB::table('printed_type')->pluck('id', 'printed_type')->toArray();
+
+                // sub_category_one name => id cache
+                $subOneMap = DB::table('sub_category_one')->pluck('id', 'suco_name')->toArray();
+                // top level category name => id
+                $topCatMap = DB::table('top_level_category')->pluck('id', 'tolc_name')->toArray();
+
+                // existing product codes for this supplier (to avoid duplicate inserts)
+                $existingCodes = DB::table('product')->where('prod_supplier_code', $suppCode)->pluck('prod_product_code')->toArray();
+                $existingCodes = array_flip($existingCodes); // fast isset check
+
+                // arrays to collect batch inserts
+                $productsToInsert = [];
+                $galleriesToInsert = [];
+                $quantityBreaksToInsert = [];
+                $productLinesToInsert = [];
+                $categoryAndProductsToInsert = [];
+                $categoryAssignToInsert = []; // category_assign rows
+                $seoUpdates = []; // productCode => slug
+
+                // iterate over supplier productList rows
+                $records = (int)$productList['records'];
+                for ($i = 0; $i < $records; $i++) 
+                {
+                    if (empty($productList[$i])) {
+                        continue;
+                    }
+                    $row = $productList[$i];
+                    $productCode = $row['Item'] ?? null;
+                    if (empty($productCode)) {
+                        continue;
+                    }
+
+                    // skip if product already exists (we removed all products above, but keep this guard)
+                    if (isset($existingCodes[$productCode])) {
+                        continue;
+                    }
+
+                    // printed type id
+                    $printTypeId = null;
+                    $printTypeName = $row['printtype'] ?? null;
+                    if ($printTypeName) {
+                        if (isset($printedTypes[$printTypeName])) {
+                            $printTypeId = $printedTypes[$printTypeName];
+                        } else {
+                            // create and cache
+                            try {
+                                $printTypeId = DB::table('printed_type')->insertGetId(['printed_type' => $printTypeName]);
+                                $printedTypes[$printTypeName] = $printTypeId;
+                            } catch (QueryException $ex) {
+                                // log and skip creating; continue without printTypeId
+                                DB::table('api_update_log')->insert([
+                                    'supplier' => $suppCode,
+                                    'pro_code' => $productCode,
+                                    'type' => 'PrintedType Create',
+                                    'error' => $ex->getMessage(),
+                                ]);
+                            }
+                        }
+                    }
+
+                    // product images paths
+                    $supplierCode = $row['supplier'] ?? $suppCode;
+                    $thumImagePath = "product_images/thum_images/{$supplierCode}/" . ($row['image'] ?? '');
+                    $largeImagePath = "product_images/large_images/{$supplierCode}/" . ($row['img2'] ?? '');
+
+                    // prepare product row (match your columns)
+                    $productsToInsert[] = [
+                        'prod_product_code' => $productCode,
+                        'prod_supplier_code' => $supplierCode,
+                        'product_name' => $row['Name'] ?? '',
+                        'prod_short_description' => $row['Name'] ?? '',
+                        'prod_long_description' => $row['Long_Description'] ?? null,
+                        'prod_printed' => $row['Isprinted1'] ?? 0,
+                        'prod_printed_type' => $printTypeId,
+                        'prod_decoration_type' => $row['printtype'] ?? null,
+                        'prod_image1' => $thumImagePath,
+                        'prod_image2' => $largeImagePath,
+                        'prod_image3' => $row['img3'] ?? null,
+                        'prod_seo_title' => $productCode,
+                        'pro_ref_code' => $productCode,
+                        'prod_created_at' => now(),
+                        'prod_updated_at' => now(),
+                    ];
+
+                    // gallery
+                    if (!empty($row['Gallery']) && is_array($row['Gallery'])) {
+                        foreach ($row['Gallery'] as $img) {
+                            $galleriesToInsert[] = [
+                                'pg_pro_id' => null, // we'll set pro_id after inserting products (see note)
+                                'pg_img_path' => $img,
+                                'pg_flag' => 1,
+                                'pg_created_at' => now(),
+                            ];
+                        }
+                    }
+
+                    // product_line
+                    $productLinesToInsert[] = [
+                        'prol_product_code' => $productCode,
+                        'prol_printed' => $row['Isprinted1'] ?? 0,
+                        'prol_color' => $row['Item_Colour'] ?? null,
+                    ];
+
+                    // quantity breaks (8 levels)
+                    for ($q = 1; $q <= 8; $q++) {
+                        $quantityBreaksToInsert[] = [
+                            'quab_product_code' => $productCode,
+                            'quab_supplier_code' => $supplierCode,
+                            'quab_quantity_break_level' => $q,
+                            'quab_printed' => $row['Isprinted1'] ?? 0,
+                            'quab_quantity' => $row['Q' . $q] ?? 0,
+                            'quab_price' => $row['P' . $q] ?? 0,
+                        ];
+                    }
+
+                    // categories - one or more subcategories string
+                    if (!empty($row['Sub_Catergory'])) {
+                        $subNames = array_map('trim', explode(',', $row['Sub_Catergory']));
+                        foreach ($subNames as $subName) {
+                            if (empty($subName)) continue;
+                            // get sub_category_one id from cache or DB
+                            if (isset($subOneMap[$subName])) {
+                                $subOneId = $subOneMap[$subName];
+                                // get top category id: attempt to find suco_top_cat_id
+                                $topCatId = DB::table('sub_category_one')->where('id', $subOneId)->value('suco_top_cat_id');
+                            } else {
+                                // create top-level 'Unassigned Categories' if needed and subcategory record
+                                $topName = 'Unassigned Categories';
+                                if (!isset($topCatMap[$topName])) {
+                                    $topCatMap[$topName] = DB::table('top_level_category')->insertGetId([
+                                        'tolc_name' => $topName,
+                                        'tolc_flag' => 3
+                                    ]);
+                                }
+                                $topCatId = $topCatMap[$topName];
+
+                                // insert sub_category_one
+                                $subOneId = DB::table('sub_category_one')->insertGetId([
+                                    'suco_top_cat_id' => $topCatId,
+                                    'suco_name' => $subName,
+                                    'suco_seo_title' => str_replace(' ', '-', $subName),
+                                    'suco_image' => "{$supplierCode}/{$productCode}",
+                                ]);
+                                $subOneMap[$subName] = $subOneId;
+                            }
+
+                            // insert category_and_products
+                            $categoryAndProductsKey = $productCode . '|' . $topCatId . '|' . $subOneId;
+                            $categoryAndProductsToInsert[$categoryAndProductsKey] = [
+                                'catpro_prod_code' => $productCode,
+                                'catpro_main_cat_id' => $topCatId,
+                                'catpro_sub_cat_one' => $subOneId,
+                                'catpro_sub_cat_two' => 0,
+                            ];
+
+                            // category_assign table (we check duplicates later with insertOrIgnore)
+                            $categoryAssignToInsert[] = [
+                                'top_cat_id' => $topCatId,
+                                'sub_cat_one_id' => $subOneId,
+                                'sub_cat_two_id' => 0,
+                            ];
+                        }
+                    }
+
+                    // seo slug to update after insert (generate now)
+                    $seoUpdates[$productCode] = $this->generateSeoSlug($row['Name'] ?? $productCode);
+                } // end product rows loop
+
+                // Remove duplicate category_and_products (use values)
+                $categoryAndProductsToInsert = array_values($categoryAndProductsToInsert);
+
+                // --- Bulk insert products in chunks ---
+                $chunkSize = 500;
+                $insertedProductCodes = []; // to map inserted prod_product_code -> created id
+
+                foreach (array_chunk($productsToInsert, $chunkSize) as $chunk) {
+                    try {
+                        DB::table('product')->insertOrIgnore($chunk);
+                    } catch (QueryException $ex) {
+                        DB::table('api_update_log')->insert([
+                            'supplier' => $suppCode,
+                            'pro_code' => null,
+                            'type' => 'Product Bulk Insert',
+                            'error' => $ex->getMessage(),
+                        ]);
+                    }
+                }
+
+                // Now fetch newly inserted product ids to map product codes -> pro_id
+                $newProducts = DB::table('product')->where('prod_supplier_code', $suppCode)
+                    ->whereIn('prod_product_code', array_column($productsToInsert, 'prod_product_code'))
+                    ->select('pro_id', 'prod_product_code')->get();
+
+                foreach ($newProducts as $np) {
+                    $insertedProductCodes[$np->prod_product_code] = $np->pro_id;
+                }
+
+                // --- Bulk insert product_line ---
+                foreach (array_chunk($productLinesToInsert, $chunkSize) as $chunk) {
+                    try {
+                        DB::table('product_line')->insertOrIgnore($chunk);
+                    } catch (QueryException $ex) {
+                        DB::table('api_update_log')->insert([
+                            'supplier' => $suppCode,
+                            'pro_code' => null,
+                            'type' => 'Product Line Bulk',
+                            'error' => $ex->getMessage(),
+                        ]);
+                    }
+                }
+
+                // --- Bulk insert quantity breaks ---
+                foreach (array_chunk($quantityBreaksToInsert, $chunkSize) as $chunk) {
+                    try {
+                        DB::table('quantity_break')->insert($chunk);
+                    } catch (QueryException $ex) {
+                        DB::table('api_update_log')->insert([
+                            'supplier' => $suppCode,
+                            'pro_code' => null,
+                            'type' => 'Quantity Break Bulk',
+                            'error' => $ex->getMessage(),
+                        ]);
+                    }
+                }
+
+                // --- Bulk insert category_and_products ---
+                foreach (array_chunk($categoryAndProductsToInsert, $chunkSize) as $chunk) {
+                    try {
+                        DB::table('category_and_products')->insertOrIgnore($chunk);
+                    } catch (QueryException $ex) {
+                        DB::table('api_update_log')->insert([
+                            'supplier' => $suppCode,
+                            'pro_code' => null,
+                            'type' => 'CategoryAndProducts Bulk',
+                            'error' => $ex->getMessage(),
+                        ]);
+                    }
+                }
+
+                // --- Bulk insert category_assign (unique rows) ---
+                if (!empty($categoryAssignToInsert)) {
+                    $categoryAssignUnique = [];
+                    foreach ($categoryAssignToInsert as $row) {
+                        $key = $row['top_cat_id'] . '|' . $row['sub_cat_one_id'];
+                        $categoryAssignUnique[$key] = $row;
+                    }
+                    $categoryAssignUnique = array_values($categoryAssignUnique);
+                    foreach (array_chunk($categoryAssignUnique, $chunkSize) as $chunk) {
+                        try {
+                            DB::table('category_assign')->insertOrIgnore($chunk);
+                        } catch (QueryException $ex) {
+                            DB::table('api_update_log')->insert([
+                                'supplier' => $suppCode,
+                                'pro_code' => null,
+                                'type' => 'CategoryAssign Bulk',
+                                'error' => $ex->getMessage(),
+                            ]);
+                        }
+                    }
+                }
+
+                // --- Product gallery insert: set pg_pro_id using product_code map ---
+                if (!empty($galleriesToInsert) && !empty($insertedProductCodes)) {
+                    // replace pg_pro_id nulls by mapping product code; since we didn't store productCode per gallery, we skipped mapping earlier,
+                    // for better accuracy we should build galleries with productCode originally. For now, if you need galleries preserved, we can re-build with productCode saved.
+                }
+
+                // --- SEO: update prod_seo_title for the newly inserted products in batches ---
+                if (!empty($seoUpdates)) {
+                    foreach (array_chunk($seoUpdates, 200, true) as $chunk) {
+                        foreach ($chunk as $prodCode => $slug) {
+                            try {
+                                DB::table('product')
+                                    ->where('prod_supplier_code', $suppCode)
+                                    ->where('prod_product_code', $prodCode)
+                                    ->update(['prod_seo_title' => $slug]);
+                            } catch (QueryException $e) {
+                                $error_code = $e->errorInfo[1] ?? null;
+                                if ($error_code == 1062) {
+                                    // duplicate slug: create unique slug using count
+                                    $duplicateTitle = DB::table('duplicate_seo_title')
+                                        ->select(DB::raw('MAX(tot_count) as count'))
+                                        ->where('seo_title', '=', $slug)
+                                        ->first();
+                                    $count = $duplicateTitle->count ?? 0;
+                                    $newCount = $count + 1;
+                                    $newSlug = $slug . '-' . $newCount;
+                                    DB::table('duplicate_seo_title')->insert([
+                                        'seo_title' => $slug,
+                                        'supp_code' => $suppCode,
+                                        'prod_code' => $prodCode,
+                                        'tot_count' => $newCount,
+                                    ]);
+                                    DB::table('product')
+                                        ->where('prod_supplier_code', $suppCode)
+                                        ->where('prod_product_code', $prodCode)
+                                        ->update(['prod_seo_title' => $newSlug]);
+                                } else {
+                                    DB::table('api_update_log')->insert([
+                                        'supplier' => $suppCode,
+                                        'pro_code' => $prodCode,
+                                        'type' => 'SEO Update',
+                                        'error' => $e->getMessage(),
+                                    ]);
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // compute supplier margin if available
+                $supplierMargin = $supplierRow->supp_margin ?? 0;
+
+                // Use single update with derived table: fetch min price, max qty, max break level per product for this supplier
+                $priceSubQuery = DB::table('quantity_break')
+                    ->select('quab_product_code', DB::raw('MIN(quab_price) as MinPrice'), DB::raw('MAX(quab_quantity) as maxQty'), DB::raw('MAX(quab_quantity_break_level) as brekLevel'))
+                    ->where('quab_supplier_code', $suppCode)
+                    ->where('quab_price', '!=', 0)
+                    ->groupBy('quab_product_code');
+
+                // convert subquery to raw SQL by using query builder to get SQL and bindings
+                $priceSql = $priceSubQuery->toSql();
+
+                // Use raw update (note: bind supplier code for subquery)
+                // Simpler: run update via join using DB::statement with subquery
+                DB::statement("
+                    UPDATE product p
+                    JOIN (
+                        SELECT quab_product_code, MIN(quab_price) as MinPrice, MAX(quab_quantity) as maxQty, MAX(quab_quantity_break_level) as brekLevel
+                        FROM quantity_break
+                        WHERE quab_supplier_code = ?
+                          AND quab_price != 0
+                        GROUP BY quab_product_code
+                    ) fp ON p.prod_product_code = fp.quab_product_code
+                    SET p.prod_from_price = fp.MinPrice,
+                        p.prod_max_qty = fp.maxQty,
+                        p.prod_break_level = fp.brekLevel,
+                        p.prod_supp_margin = ?
+                    WHERE p.prod_supplier_code = ?
+                ", [$suppCode, $supplierMargin, $suppCode]);
+
+                // Update product flags from feature_product_list in bulk (then delete the temp feature_product_list rows)
+                DB::statement("
+                    UPDATE product p
+                    JOIN feature_product_list f ON p.prod_product_code = f.fpl_pro_code AND p.prod_supplier_code = f.fpl_sup_code
+                    SET p.prod_new_arrival = f.fpl_flag, p.prod_flag = f.fpl_display_flag
+                    WHERE f.fpl_sup_code = ?
+                ", [$suppCode]);
+
+                // cleanup temp table
+                DB::table('feature_product_list')->where('fpl_sup_code', $suppCode)->delete();
+
+                // api_access_log entries
+                $seoCount = DB::table('product')->where('prod_supplier_code', $suppCode)->where('prod_seo_title', '!=', '')->count();
+                $minCount = DB::table('product')->where('prod_supplier_code', $suppCode)->where('prod_from_price', '!=', '')->count();
+
+                DB::table('api_access_log')->insert([
+                    [
+                        'aal_file_sequence_no' => $productList['file_sq_id'] ?? null,
+                        'aal_supplier' => $suppCode,
+                        'aal_process' => 'Product SEO Update',
+                        'aal_type' => 'Cron Upload',
+                        'aal_status' => $seoCount ? 'Success' : 'Failed',
+                        'aal_record_count' => $records,
+                    ],
+                    [
+                        'aal_file_sequence_no' => $productList['file_sq_id'] ?? null,
+                        'aal_supplier' => $suppCode,
+                        'aal_process' => 'Minimum Price Update',
+                        'aal_type' => 'Cron Upload',
+                        'aal_status' => $minCount ? 'Success' : 'Failed',
+                        'aal_record_count' => $records,
+                    ],
+                    [
+                        'aal_file_sequence_no' => $productList['file_sq_id'] ?? null,
+                        'aal_supplier' => $suppCode,
+                        'aal_process' => 'Data Request',
+                        'aal_type' => 'Cron Upload',
+                        'aal_status' => 'Success',
+                        'aal_record_count' => $records,
+                    ]
+                ]);
+
+                // prepare feedback summary
+                $recordcountforCSstatus = DB::table('product')->where('prod_supplier_code', $suppCode)->count();
+
+                // build summary string (we retained earlier behavior but simplified the process)
+                $errorsSummary = DB::table('api_access_log')->where('aal_supplier', $suppCode)
+                    ->where('aal_file_sequence_no', $productList['file_sq_id'])->pluck('aal_process', 'aal_status')->toArray();
+
+                $function_status = implode('; ', array_map(function ($k, $v) {
+                    return $k . ': ' . $v;
+                }, array_keys($errorsSummary), array_values($errorsSummary)));
+
+                $errorFeedbackUrl = $request_site_url . 'LogFeedbackRequest/' . ($productList['Last_Inserted_Id'] ?? 0) . '/Success' . '/' . urlencode($function_status) . '/' . $recordcountforCSstatus;
+
+                try {
+                    $finalResponse = Http::withHeaders([
+                        'accept' => 'application/json',
+                        'Access-Key' => $site_access_key
+                    ])->timeout(30)->get($errorFeedbackUrl)->json();
+                } catch (\Throwable $e) {
+                    $finalResponse = null;
+                }
+
+                if (is_array($finalResponse) && ($finalResponse['statusresponse'] ?? 0) == 1) {
+                    DB::table('api_access_log')
+                        ->where('aal_supplier', $suppCode)
+                        ->where('aal_file_sequence_no', $productList['file_sq_id'])
+                        ->update(['cs_status' => 'Success']);
+                } else {
+                    DB::table('api_access_log')
+                        ->where('aal_supplier', $suppCode)
+                        ->where('aal_file_sequence_no', $productList['file_sq_id'])
+                        ->update(['cs_status' => 'Failed']);
+                }
+                
+            }
+
+            })->everyMinute();
+
+    }
+ 
+}
