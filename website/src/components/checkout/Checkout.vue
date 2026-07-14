@@ -220,6 +220,7 @@
 
 <script setup>
 import { ref, reactive , computed, onMounted } from "vue"
+import { fetchHomeData } from '@/composables/useHomeData'
 import apiClient from "@/axios"
 import { useCartStore } from "@/composables/useCartStore"
 import router from "@/router"
@@ -347,8 +348,8 @@ function isNumber(evt) {
 
 async function fetchClients() {
   try {
-    const res = await apiClient.get("/home-data")
-    clientList.value = res.data?.clientDetails || []
+    const data = await fetchHomeData()
+    clientList.value = data?.clientDetails || []
   } catch (err) {
     console.error("Failed to fetch clients", err)
   }
@@ -356,11 +357,11 @@ async function fetchClients() {
 
 async function fetchCartDetails() {
   try {
-    const res = await apiClient.get("/home-data") // ✅ NO HEADERS
+    const data = await fetchHomeData()
 
-    console.log("🔥 CART DATA:", res.data)
+    console.log("🔥 CART DATA:", data)
 
-    cartItems.value = res.data?.cartDetails?.cartDetails || []
+    cartItems.value = data?.cartDetails?.cartDetails || []
   } finally {
     isLoading.value = false
   }

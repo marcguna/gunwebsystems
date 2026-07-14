@@ -3,3 +3,7 @@ vendor/
 .env
 *.log
 backend/admin_controller/assets/bower_components/
+_brand/
+push-to-github.ps1
+_git_status.txt
+proxy-check.txt

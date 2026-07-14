@@ -7,6 +7,8 @@
             :src="getProductImage(product.image)"
             :alt="product.name"
             class="product-image"
+            loading="lazy"
+            decoding="async"
             @error="handleImageError"
           />
         </div>
@@ -63,7 +65,7 @@ function handleImageError(event) {
   aspect-ratio: 1 / 1;
   overflow: hidden;
   border-radius: var(--radius-md, 14px);
-  background: linear-gradient(160deg, #f3f6fa 0%, #e8eef5 100%);
+  background: linear-gradient(160deg, #f0f6e8 0%, #e4eed8 100%);
   transition: transform 0.35s ease, box-shadow 0.35s ease;
 }
 
@@ -88,7 +90,7 @@ function handleImageError(event) {
 }
 
 .product-title {
-  font-family: var(--heading-font-family, "Almarai", sans-serif);
+  font-family: var(--heading-font-family, "Montserrat", sans-serif);
   color: var(--site-font-color) !important;
   font-weight: 700;
   font-size: 0.98rem;

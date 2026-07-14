@@ -61,7 +61,7 @@ function prepareProduct(item) {
 <style scoped>
 .explore-section {
   background:
-    radial-gradient(ellipse 80% 50% at 50% 0%, rgba(58, 131, 197, 0.06), transparent 60%),
+    radial-gradient(ellipse 80% 50% at 50% 0%, rgba(93, 162, 19, 0.08), transparent 60%),
     #ffffff;
 }
 
@@ -97,14 +97,14 @@ function prepareProduct(item) {
   letter-spacing: -0.01em;
   text-decoration: none;
   transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
-  box-shadow: 0 10px 24px rgba(58, 131, 197, 0.22);
+  box-shadow: 0 10px 24px rgba(93, 162, 19, 0.22);
 }
 
 .view-all-link:hover {
-  color: #fff;
+  color: #2E2E2E;
   transform: translateY(-2px);
-  background: #001537;
-  box-shadow: 0 14px 28px rgba(0, 21, 55, 0.18);
+  background: var(--accent-color, #FEBF01);
+  box-shadow: 0 14px 28px rgba(254, 191, 1, 0.28);
 }
 
 @media (max-width: 1100px) {

@@ -1,31 +1,23 @@
 import { ref, provide, inject } from 'vue'
-import apiClient from '@/axios'
+import { cartCount, fetchHomeData, setCartCount } from './useHomeData'
 
-// unique symbol (avoid naming collisions)
 const cartCountSymbol = Symbol('cart-count')
 
 /**
  * Provide the cart store (call this once in App.vue)
  */
 export function provideCartStore() {
-  const cartCount = ref(0)   // ✅ reactive cart count
-
-  // Function to fetch count from backend
-  async function fetchCount() {
+  async function fetchCount({ force = false } = {}) {
     try {
-      const res = await apiClient.get('/home-data')
-      // response: { cartCount: { total: N } }
-      cartCount.value = res?.data?.cartCount?.total ?? 0
+      const data = await fetchHomeData({ force })
+      setCartCount(data?.cartCount?.total ?? 0)
     } catch (err) {
       console.error('Cart count fetch failed:', err)
-      cartCount.value = 0   // fallback on error
+      setCartCount(0)
     }
   }
 
-  // call immediately when app loads
-  fetchCount()
-
-  // provide state + updater globally
+  // Do not fetch here — App.vue bootstrap owns the single /home-data call.
   provide(cartCountSymbol, { cartCount, fetchCount })
 }
 

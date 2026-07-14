@@ -7,7 +7,7 @@
         <!-- LEFT LOGO -->
         <div class="footer-logo-col">
           <img
-            :src="logoUrl" :alt="siteSetting?.site_name || 'Logo'"
+            :src="logoUrl" :alt="siteSetting?.site_name || 'Gun Web Systems'"
             class="footer-logo"
           />
         </div>
@@ -104,17 +104,13 @@ import { useRouter } from "vue-router";
 import apiClient from '@/axios'
 import { useCartStore } from '@/composables/useCartStore'
 import { useAdminAuth } from '@/composables/useAdminAuth'
+import gwsLogo from '@/assets/logo/gws2.png'
 
 const { isAdmin } = useAdminAuth()
 
 const siteSetting = inject('siteSetting')
 
-const logoUrl = computed(() => {
-  if (!siteSetting.value?.site_logo) {
-    return new URL('@/assets/logo/logo.png', import.meta.url).href
-  }
-  return `https://newmpsrapid.mypromosearch.au/clientdemosite/admin_controller/public/${siteSetting.value.site_logo}`
-})
+const logoUrl = computed(() => gwsLogo)
 </script>
 
 <style scoped>
@@ -125,7 +121,7 @@ const logoUrl = computed(() => {
   padding: 70px 0 60px;
   color: var(--theme-color);
   overflow: hidden;
-  border-top: 1px solid rgba(58, 131, 197, 0.12);
+  border-top: 1px solid rgba(93, 162, 19, 0.18);
 }
 
 /* CONTAINER */
@@ -182,7 +178,7 @@ const logoUrl = computed(() => {
 }
 
 .footer-links a:hover {
-  color: #001537;
+  color: #2E2E2E;
   opacity: 0.85;
 }
 
@@ -201,7 +197,7 @@ const logoUrl = computed(() => {
 
 .social-icons a:hover {
   transform: translateY(-3px);
-  color: #001537;
+  color: #2E2E2E;
 }
 
 /* DESCRIPTION */
@@ -233,9 +229,9 @@ const logoUrl = computed(() => {
 }
 
 .quote-btn:hover {
-  background: var(--theme-color) !important;
-  color: #fff;
-  filter: brightness(0.92);
+  background: var(--accent-color, #FEBF01) !important;
+  color: #2E2E2E;
+  filter: none;
 }
 
 /* =========================

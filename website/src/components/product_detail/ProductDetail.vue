@@ -19,7 +19,7 @@
       <div class="col-lg-6 mb-4">
         <div class="card border-0 shadow-sm product-gallery">
           <div class="main-image">
-            <img :src="selectedImage" class="img-fluid hover-zoom" alt="Product image" />
+            <img :src="selectedImage" class="img-fluid hover-zoom" alt="Product image" loading="eager" decoding="async" />
           </div>
 
           <!-- Thumbnails -->
@@ -51,7 +51,7 @@
                 :class="{ selected: selectedThumbIndex === i }"
                 @click="selectImage(i)"
               >
-                <img :src="img" class="thumb-img" />
+                <img :src="img" class="thumb-img" loading="lazy" decoding="async" />
               </button>
             </div>
 
@@ -820,6 +820,13 @@ const fetchProductDetail = async () => {
     specSheetUrl.value = normalizeUrl(response.data?.prodSpecSheet || '')
     CatWalkUrl.value = normalizeUrl(response.data?.CatWalk || '')
 
+    // Reuse stock HTML from this response — avoid a second full product-detail call
+    if (response.data?.prodStockCount && typeof response.data.prodStockCount === 'string') {
+      const clean = sanitizeStockHtml(response.data.prodStockCount)
+      stockHtml.value = clean
+      setCachedStock(clean)
+    }
+
     const raw = response.data?.product
     if (raw) {
 
@@ -1193,11 +1200,22 @@ async function setGallery(altRaw, productRaw, primaryUrl) {
   const alt = parseAlternativeImages(altRaw)
   const baseImgs = extractProductImages(productRaw)
   const primary = normalizeUrl(primaryUrl)
-  const combined = (primary ? [primary] : []).concat(alt, baseImgs)
-  const valid = await filterValidImages(combined)
-  images.value = valid.length ? valid : [placeholderImg]
+  const combined = [...new Set((primary ? [primary] : []).concat(alt, baseImgs).map(normalizeUrl).filter(Boolean))]
+
+  // Show immediately — do not block page on image probes
+  images.value = combined.length ? combined : [placeholderImg]
   selectedThumbIndex.value = 0
   selectedImage.value = images.value[0]
+
+  // Validate in background and prune broken URLs
+  filterValidImages(combined).then((valid) => {
+    if (!valid.length) return
+    images.value = valid
+    if (!valid.includes(selectedImage.value)) {
+      selectedThumbIndex.value = 0
+      selectedImage.value = valid[0]
+    }
+  }).catch(() => {})
 }
 
 function removeImageAt(index) {

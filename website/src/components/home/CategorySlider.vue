@@ -73,8 +73,8 @@ const props = defineProps({
   },
 })
 
-const bgColors = ['#e8f5e9', '#fdecee', '#fff8e1', '#e8f5e9', '#fef1e7', '#fef1e7']
-const textColors = ['#388e3c', '#d32f2f', '#f57c00', '#388e3c', '#ff6f00', '#ff6f00']
+const bgColors = ['#e8f3d8', '#fef6d8', '#eef4e6', '#e8f3d8', '#fef6d8', '#eef4e6']
+const textColors = ['#5DA213', '#9a7300', '#3f6f0d', '#5DA213', '#9a7300', '#3f6f0d']
 
 const coloredCategories = computed(() =>
   props.SpecialCateList.map((cat, i) => ({

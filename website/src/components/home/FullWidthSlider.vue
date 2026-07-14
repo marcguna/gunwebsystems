@@ -71,7 +71,7 @@ function getBannerImage(filename) {
   position: relative;
   width: 100%;
   background:
-    linear-gradient(180deg, #eef3f8 0%, #ffffff 100%);
+    linear-gradient(180deg, #f0f6e8 0%, #ffffff 100%);
 }
 
 .hero-swiper {
@@ -90,9 +90,9 @@ function getBannerImage(filename) {
 .hero-image {
   width: 100%;
   display: block;
-  min-height: clamp(280px, 48vw, 620px);
-  max-height: none;
-  height: clamp(280px, 48vw, 620px);
+  min-height: 350px;
+  max-height: 350px;
+  height: 350px;
   object-fit: cover;
   animation: heroFadeIn 0.8s ease both;
 }
@@ -102,7 +102,7 @@ function getBannerImage(filename) {
   color: #fff;
   width: 44px;
   height: 44px;
-  background: rgba(0, 21, 55, 0.28);
+  background: rgba(46, 46, 46, 0.35);
   border-radius: 50%;
   backdrop-filter: blur(4px);
   transition: background 0.25s ease, transform 0.25s ease;
@@ -116,7 +116,7 @@ function getBannerImage(filename) {
 
 :deep(.swiper-button-prev:hover),
 :deep(.swiper-button-next:hover) {
-  background: rgba(0, 21, 55, 0.5);
+  background: rgba(93, 162, 19, 0.85);
   transform: scale(1.05);
 }
 
@@ -151,9 +151,9 @@ function getBannerImage(filename) {
   }
 
   .hero-image {
-    min-height: 220px;
-    height: min(56vw, 320px);
-    max-height: none;
+    min-height: 350px;
+    height: 350px;
+    max-height: 350px;
   }
 
   :deep(.swiper-button-prev),

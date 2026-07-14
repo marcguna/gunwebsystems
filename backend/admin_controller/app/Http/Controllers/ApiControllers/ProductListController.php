@@ -76,7 +76,8 @@ class ProductListController extends Controller
             ->join('product','prod_product_code','=','catpro_prod_code')
             ->join('supplier','supp_code','=','prod_supplier_code')
             ->select('prod_product_code','prod_supplier_code', 'product_name', 'prod_image1', 'prod_from_price',
-                     'supp_margin','prod_supp_margin','prod_seo_title','supp_product_image_path','prod_long_description',
+                     'supp_margin','prod_supp_margin','prod_seo_title','supp_product_image_path',
+                     DB::raw('LEFT(prod_long_description, 500) as prod_long_description'),
                      'suco_title_tag','suco_h1_tag','suco_h2_tag','suco_meta_desci','suco_meta_key')
             ->where('suco_seo_title','=',$mId)
 

@@ -5,7 +5,7 @@
       <!-- LEFT: logo -->
       <div class="d-flex align-items-center left-block">
         <router-link to="/" aria-label="Home" class="logo-link d-flex align-items-start">
-          <img :src="logoUrl" :alt="siteSetting.value?.site_name || 'Logo'" class="main-logo" />
+          <img :src="logoUrl" :alt="siteSetting.value?.site_name || 'Gun Web Systems'" class="main-logo" />
         </router-link>
       </div>
 
@@ -116,7 +116,7 @@
           <i class="bi bi-list fs-4 text-white"></i>
         </button>
         <!-- Mobile Logo -->
-        <router-link to="/" class="d-block"><img :src="logoUrl" :alt="siteSetting.value?.site_name || 'Logo'" class="mobile-logo" /></router-link>
+        <router-link to="/" class="d-block"><img :src="logoUrl" :alt="siteSetting.value?.site_name || 'Gun Web Systems'" class="mobile-logo" /></router-link>
         <!-- Cart -->
         <div class="d-flex flex-column align-items-end">
           <button type="button"
@@ -391,6 +391,8 @@ import { useRouter } from "vue-router";
 import apiClient from '@/axios'
 import { useCartStore } from '@/composables/useCartStore'
 import { useAdminAuth } from '@/composables/useAdminAuth'
+import { fetchHomeData, setCartCount } from '@/composables/useHomeData'
+import gwsLogo from '@/assets/logo/gws2.png'
 
 const { isAdmin } = useAdminAuth()
 
@@ -403,12 +405,7 @@ const props = defineProps({
 
 const siteSetting = inject('siteSetting')
 
-const logoUrl = computed(() => {
-  if (!siteSetting.value?.site_logo) {
-    return new URL('@/assets/logo/logo.png', import.meta.url).href
-  }
-  return `https://newmpsrapid.mypromosearch.au/clientdemosite/admin_controller/public/${siteSetting.value.site_logo}`
-})
+const logoUrl = computed(() => gwsLogo)
 
 const cartStore = useCartStore()
 const cartCount = cartStore.cartCount ?? ref(0)
@@ -432,12 +429,14 @@ function triggerToast(msg, type = "success") {
 async function fetchCartDetails() {
   loadingCart.value = true
   try {
-    const res = await apiClient.get('/home-data') // ✅ no headers
+    // Force refresh so cart lines are current after add/remove
+    const data = await fetchHomeData({ force: true })
 
-    console.log("🔥 HEADER CART:", res.data.debug_session)
+    console.log("🔥 HEADER CART:", data.debug_session)
 
-    cartItems.value = res.data?.cartDetails?.cartDetails || []
+    cartItems.value = data?.cartDetails?.cartDetails || []
     cartCount.value = cartItems.value.length
+    setCartCount(cartCount.value)
   } catch (err) {
     console.error('Cart fetch failed:', err)
     cartItems.value = []
@@ -753,7 +752,7 @@ document.addEventListener('click', (e) => {
   min-width: 44px;
   min-height: 44px;
   background: #fff;
-  color: #0d2438;
+  color: var(--theme-color);
   text-decoration: none;
 }
 
@@ -762,7 +761,7 @@ document.addEventListener('click', (e) => {
 .icon-link i,
 .cart-btn i {
   font-size: 22px; /* increased icon size */
-  color: #2B2C2B;
+  color: var(--theme-color);
   margin: 0 0 5px 0;
 }
 
@@ -770,7 +769,7 @@ document.addEventListener('click', (e) => {
 .cart-btn {
   background: transparent;
   border: none;
-  color: #0d2438;
+  color: var(--theme-color);
   position: relative;
   padding: 6px 8px;
 }
@@ -779,7 +778,7 @@ document.addEventListener('click', (e) => {
   position: absolute;
   top: -6px;
   left: 16px;
-  background: #0d2438;
+  background: var(--theme-color);
   color: #fff;
   width: 22px;
   height: 22px;
@@ -802,13 +801,15 @@ document.addEventListener('click', (e) => {
   border-top: 1px solid rgba(255,255,255,0.06);
 }
 .nav-links .nav-link {
-  font-weight: 500;
+  font-weight: 700;
   letter-spacing: 0.8px;
   color: #fff;
   padding: 8px 10px;
+  font-size: 1.15em;
+  text-transform: uppercase;
 }
 .nav-link.text-white.text-decoration-none:hover {
-  color: #231f20;
+  color: var(--accent-color, #FEBF01);
   text-decoration: none;
   transition: color 0.2s ease;
 }

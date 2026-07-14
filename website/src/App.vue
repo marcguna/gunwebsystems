@@ -1,13 +1,13 @@
 <script setup>
 import { ref, watch, nextTick, provide } from 'vue'
 import { useRoute } from 'vue-router'
-import apiClient from '@/axios'
 
 import MainHeader from '@/components/common/MainHeader.vue'
 import MainFooter from '@/components/common/MainFooter.vue'
 import BottomFooter from '@/components/common/BottomFooter.vue'
 
 import { provideCartStore } from './composables/useCartStore'
+import { fetchHomeData } from './composables/useHomeData'
 
 const route = useRoute()
 
@@ -27,66 +27,24 @@ const applySiteTheme = () => {
 
   const root = document.documentElement
 
-  root.style.setProperty(
-    '--theme-color',
-    siteSetting.value.site_common_color || '#3A83C5'
-  )
+  // Force Gun Web Systems branding (gunwebsystems.com.au)
+  const brandGreen = '#5DA213'
 
-  root.style.setProperty(
-    '--button-color',
-    siteSetting.value.site_btn_color || 'var(--theme-color) !important;'
-  )
-
-  root.style.setProperty(
-    '--header-footer-color',
-    siteSetting.value.site_hf_color || 'var(--theme-color) !important;'
-  )
-
-  root.style.setProperty(
-    '--api-color',
-    siteSetting.value.site_api_color || 'var(--theme-color) !important;'
-  )
-
-  root.style.setProperty(
-    '--table-header-color',
-    siteSetting.value.site_th_color || 'var(--theme-color) !important;'
-  )
-
-  root.style.setProperty(
-    '--table-body-color',
-    siteSetting.value.site_tb_color || '#cbe1d2'
-  )
-
-  root.style.setProperty(
-    '--heading-font-family',
-    '"Almarai", sans-serif'
-  )
-
-  // Prefer modern COG-inspired stack; keep CMS override only if explicitly set to something other than Open Sans
-  const cmsFont = (siteSetting.value.site_font_family || '').trim()
-  const useModernBody =
-    !cmsFont ||
-    /open\s*sans/i.test(cmsFont)
-
-  root.style.setProperty(
-    '--site-font-family',
-    useModernBody ? '"Manrope", sans-serif' : `"${cmsFont}", sans-serif`
-  )
-
-  root.style.setProperty(
-    '--site-font-size',
-    siteSetting.value.site_font_size || '16px'
-  )
-
-  root.style.setProperty(
-    '--site-font-weight',
-    siteSetting.value.site_font_weight || '400'
-  )
-
-  root.style.setProperty(
-    '--site-font-color',
-    siteSetting.value.site_font_color || '#001537'
-  )
+  root.style.setProperty('--theme-color', brandGreen)
+  root.style.setProperty('--button-color', brandGreen)
+  root.style.setProperty('--header-footer-color', brandGreen)
+  root.style.setProperty('--api-color', brandGreen)
+  root.style.setProperty('--accent-color', '#FEBF01')
+  root.style.setProperty('--table-header-color', brandGreen)
+  root.style.setProperty('--table-body-color', '#e8f3d8')
+  root.style.setProperty('--heading-font-family', '"Montserrat", sans-serif')
+  root.style.setProperty('--site-font-family', '"Open Sans", sans-serif')
+  root.style.setProperty('--site-font-size', '16px')
+  root.style.setProperty('--site-font-weight', '400')
+  root.style.setProperty('--site-font-color', '#2E2E2E')
+  root.style.setProperty('--muted-font-color', '#565656')
+  root.style.setProperty('--soft-bg', '#F1F1F1')
+  root.style.setProperty('--nav-bg', brandGreen)
 
 }
 
@@ -95,22 +53,16 @@ const applySiteTheme = () => {
 // =========================
 const updateFavicon = () => {
 
-  if (!siteSetting.value.site_fav_logo) return
-
-  const faviconUrl =
-    `https://newmpsrapid.mypromosearch.au/clientdemosite/admin_controller/public/${siteSetting.value.site_fav_logo}`
-
   let favicon = document.querySelector("link[rel='icon']")
 
   if (!favicon) {
-
     favicon = document.createElement("link")
     favicon.rel = "icon"
     document.head.appendChild(favicon)
-
   }
 
-  favicon.href = faviconUrl
+  favicon.type = 'image/png'
+  favicon.href = new URL('./assets/logo/gws2.png', import.meta.url).href
 
 }
 
@@ -121,15 +73,15 @@ const fetchData = async () => {
 
   try {
 
-    const res = await apiClient.get('/home-data')
+    const data = await fetchHomeData()
 
-    categories.value = res.data.categories || []
+    categories.value = data.categories || []
 
-    siteSetting.value = res.data.SiteSetting || {}
+    siteSetting.value = data.SiteSetting || {}
 
     seoData.value = {
-      home: res.data.HomeSeo || null,
-      contact: res.data.contact_us || null,
+      home: data.HomeSeo || null,
+      contact: data.contact_us || null,
     }
 
     applySiteTheme()
@@ -141,6 +93,8 @@ const fetchData = async () => {
   } catch (err) {
 
     console.error('Failed to load data:', err)
+    // Theme still applies with CSS defaults so shell can render
+    applySiteTheme()
 
   }
 
@@ -170,7 +124,7 @@ const updateMetaTags = async () => {
   document.title =
     seo?.webp_page_title ||
     siteSetting.value.site_name ||
-    'Website'
+    'Gun Web Systems'
 
   let desc = document.querySelector('meta[name="description"]')
 

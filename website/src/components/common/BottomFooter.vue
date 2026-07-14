@@ -3,7 +3,7 @@
     <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center text-center text-md-start">
       <!-- Left copyright -->
       <div class="mb-2 mb-md-0">
-        Copyright © {{ new Date().getFullYear() }} <strong>{{ siteSetting?.site_name || 'Promowebsites Demo 2 Pty Ltd' }}</strong> All rights reserved.
+        Copyright © {{ new Date().getFullYear() }} <strong>{{ siteSetting?.site_name || 'Gun Web Systems' }}</strong> All rights reserved.
       </div>
 
       <!-- Center menu links -->
@@ -149,7 +149,7 @@ async function logoutAdmin() {
   color: var(--theme-color);
   font-size: 14px;
   font-weight: 400;
-  border-top: 1px solid rgba(58, 131, 197, 0.12);
+  border-top: 1px solid rgba(93, 162, 19, 0.18);
 }
 
 /* Footer links */
@@ -164,7 +164,7 @@ async function logoutAdmin() {
 }
 
 .footer-link:hover {
-  color: #001537;
+  color: #2E2E2E;
   text-decoration: none;
 }
 

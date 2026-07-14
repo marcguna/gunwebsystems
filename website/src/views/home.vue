@@ -25,27 +25,34 @@ import NewArrival from '@/components/home/NewArrival.vue'
 import ClientLogo from '../components/home/ClientLogo.vue'
 import BlurbContent from '@/components/home/BlurbContent.vue'
 
-import apiClient from '@/axios'
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
+import { fetchHomeData, useHomeData } from '@/composables/useHomeData'
 
-const homeData = ref({
+const { homeData: sharedHomeData } = useHomeData()
+
+const emptyHome = {
   topCateList: [],
   Banner: [],
   footer: [],
   Content: {},
   Product: [],
   SpecialCateList: [],
-  cookiePopup: {}
-})
+  cookiePopup: {},
+  clientLogo: []
+}
 
-const pageLoading = ref(true)
+const homeData = computed(() => sharedHomeData.value || emptyHome)
+const pageLoading = ref(!sharedHomeData.value)
 
 onMounted(async () => {
+  if (sharedHomeData.value) {
+    pageLoading.value = false
+    return
+  }
+
   pageLoading.value = true
   try {
-    const res = await apiClient.get('/home-data')
-    homeData.value = res.data || homeData.value
-    console.log('Home data:', homeData.value)
+    await fetchHomeData()
   } catch (err) {
     console.error('Error fetching home data:', err)
   } finally {
@@ -101,13 +108,12 @@ onMounted(async () => {
 }
 
 .loader-image img {
-    display: block;       /* Removes inline spacing */
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: contain;
 }
 
-/* Smooth pulsing animation for the logo */
 @keyframes pulse {
   0%, 100% { transform: scale(1); opacity: 1; }
   50% { transform: scale(1.1); opacity: 0.8; }

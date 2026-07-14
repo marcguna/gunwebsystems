@@ -1,7 +1,8 @@
 import axios from 'axios'
 
 const apiClient = axios.create({
-  baseURL: 'https://newmpsrapid.mypromosearch.au/clientdemosite/admin_controller/api/',
+  // Same-origin path → Vite proxies to live Laravel API / database
+  baseURL: '/clientdemosite/admin_controller/api/',
   headers: {
     'Content-Type': 'application/json',
     Accept: 'application/json',

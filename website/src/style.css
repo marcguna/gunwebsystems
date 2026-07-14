@@ -1,28 +1,30 @@
 :root {
 
-  /* Theme */
-  --theme-color: #3A83C5;
-  --button-color: #3A83C5;
-  --header-footer-color: #3A83C5;
-  --api-color: #3A83C5;
+  /* Gun Web Systems brand (from gunwebsystems.com.au) */
+  --theme-color: #5DA213;
+  --button-color: #5DA213;
+  --header-footer-color: #5DA213;
+  --api-color: #5DA213;
+  --accent-color: #FEBF01;
 
-  --table-header-color: #3A83C5;
-  --table-body-color: #cbe1d2;
+  --table-header-color: #5DA213;
+  --table-body-color: #e8f3d8;
 
-  /* Typography (COG-inspired: Almarai headings + modern body) */
-  --heading-font-family: "Almarai", sans-serif;
-  --site-font-family: "Manrope", sans-serif;
+  /* Typography — Montserrat + Open Sans from GWS site */
+  --heading-font-family: "Montserrat", sans-serif;
+  --site-font-family: "Open Sans", sans-serif;
   --site-font-size: 16px;
   --site-font-weight: 400;
-  --site-font-color: #001537;
-  --muted-font-color: #5c6778;
+  --site-font-color: #2E2E2E;
+  --muted-font-color: #565656;
   --page-bg: #ffffff;
-  --soft-bg: #f5f7fa;
+  --soft-bg: #F1F1F1;
   --section-space: clamp(3.5rem, 6vw, 5.5rem);
   --content-max: 1160px;
   --radius-md: 14px;
   --radius-lg: 20px;
-  --shadow-soft: 0 18px 40px rgba(0, 21, 55, 0.06);
+  --shadow-soft: 0 18px 40px rgba(93, 162, 19, 0.12);
+  --nav-bg: #5DA213;
 
   /* Bootstrap */
   --bs-font-sans-serif: var(--site-font-family);
@@ -73,12 +75,12 @@ h1, h2, h3, h4, h5, h6 {
   --bs-btn-color: #fff;
   --bs-btn-bg: var(--button-color);
   --bs-btn-border-color: var(--button-color);
-  --bs-btn-hover-color: #fff;
-  --bs-btn-hover-bg: #333;
-  --bs-btn-hover-border-color: #333;
-  --bs-btn-active-color: #fff;
-  --bs-btn-active-bg: #333;
-  --bs-btn-active-border-color: #333;
+  --bs-btn-hover-color: #2E2E2E;
+  --bs-btn-hover-bg: var(--accent-color, #FEBF01);
+  --bs-btn-hover-border-color: var(--accent-color, #FEBF01);
+  --bs-btn-active-color: #2E2E2E;
+  --bs-btn-active-bg: var(--accent-color, #FEBF01);
+  --bs-btn-active-border-color: var(--accent-color, #FEBF01);
   --bs-btn-disabled-color: #fff;
   --bs-btn-disabled-bg: var(--button-color);
   --bs-btn-disabled-border-color: var(--button-color);

@@ -181,6 +181,8 @@
                     <img
                       :src="cat.image"
                       alt="Category"
+                      loading="lazy"
+                      decoding="async"
                       @error="(e) => (e.target.src = '/placeholder.jpg')"
                       style="width: 28px; height: 28px; object-fit: cover; border-radius: 5px;"
                     />
@@ -312,6 +314,8 @@
                     @error="event => event.target.src = item.fallback"
                     alt="Product"
                     class="img-fluid mb-3"
+                    loading="lazy"
+                    decoding="async"
                     style="aspect-ratio: 1 / 1; object-fit: contain;"
                   />
                 </router-link>
@@ -333,6 +337,8 @@
                     @error="event => event.target.src = item.fallback"
                     alt="Product"
                     class="img-fluid"
+                    loading="lazy"
+                    decoding="async"
                     style="width: 200px; height: 200px; object-fit: contain;"
                   />
                 </router-link>

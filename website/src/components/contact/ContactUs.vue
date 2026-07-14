@@ -211,10 +211,10 @@ const handleSubmit = async () => {
 }
 
 .contact-wrapper {
-  border: 1px solid rgba(58, 131, 197, 0.12);
+  border: 1px solid rgba(93, 162, 19, 0.12);
   border-radius: var(--radius-md, 14px);
   background: #fff;
-  box-shadow: 0 8px 24px rgba(0, 21, 55, 0.05);
+  box-shadow: 0 8px 24px rgba(46, 46, 46, 0.05);
 }
 
 .info-section {
@@ -224,11 +224,11 @@ const handleSubmit = async () => {
 }
 
 .form-section {
-  border-left: 1px solid rgba(58, 131, 197, 0.1);
+  border-left: 1px solid rgba(93, 162, 19, 0.1);
 }
 
 .section-title {
-  font-family: var(--heading-font-family, "Almarai", sans-serif);
+  font-family: var(--heading-font-family, "Montserrat", sans-serif);
   color: var(--theme-color) !important;
   font-size: 1.1em;
   letter-spacing: -0.02em;
@@ -236,7 +236,7 @@ const handleSubmit = async () => {
 
 .section-divider {
   border: 0;
-  border-top: 1px solid rgba(58, 131, 197, 0.25);
+  border-top: 1px solid rgba(93, 162, 19, 0.25);
   opacity: 1;
 }
 
@@ -256,12 +256,12 @@ const handleSubmit = async () => {
 
 .contact-input {
   border-radius: var(--radius-md, 14px) !important;
-  border-color: rgba(58, 131, 197, 0.25);
+  border-color: rgba(93, 162, 19, 0.25);
 }
 
 .contact-input:focus {
   border-color: var(--theme-color);
-  box-shadow: 0 0 0 0.2rem rgba(58, 131, 197, 0.15);
+  box-shadow: 0 0 0 0.2rem rgba(93, 162, 19, 0.15);
 }
 
 .form-floating textarea.form-control {
@@ -281,21 +281,23 @@ const handleSubmit = async () => {
 }
 
 .contact-submit-btn:hover {
-  filter: brightness(0.92);
-  color: #fff !important;
+  background: var(--accent-color, #FEBF01) !important;
+  border-color: var(--accent-color, #FEBF01) !important;
+  color: #2E2E2E !important;
+  filter: none;
   transform: translateY(-1px);
 }
 
 .map-wrap {
   border-radius: var(--radius-md, 14px);
-  box-shadow: 0 8px 24px rgba(0, 21, 55, 0.05);
-  border: 1px solid rgba(58, 131, 197, 0.12);
+  box-shadow: 0 8px 24px rgba(46, 46, 46, 0.05);
+  border: 1px solid rgba(93, 162, 19, 0.12);
 }
 
 @media (max-width: 991.98px) {
   .form-section {
     border-left: 0;
-    border-top: 1px solid rgba(58, 131, 197, 0.1);
+    border-top: 1px solid rgba(93, 162, 19, 0.1);
   }
 }
 

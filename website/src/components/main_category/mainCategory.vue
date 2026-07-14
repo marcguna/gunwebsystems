@@ -256,6 +256,8 @@
                       :src="item.image"
                       alt="Product"
                       class="product-thumb__img"
+                      loading="lazy"
+                      decoding="async"
                       @error="(e) => (e.target.src = '/placeholder.jpg')"
                     />
                   </div>
@@ -280,6 +282,8 @@
                       :src="item.image"
                       alt="Product"
                       class="product-thumb__img"
+                      loading="lazy"
+                      decoding="async"
                       @error="(e) => (e.target.src = '/placeholder.jpg')"
                     />
                   </div>
